@@ -4,7 +4,8 @@ const {protect} = require('../middlewere/auth');
 const { admin} = require('../middlewere/admin');
 const {getProductById, getProducts, createProduct, updateProduct, deleteProduct, deleteGalleryImage} = require('../controllers/product');
 const multer = require('multer');
-const upload = multer({ dest: 'uploads/'});
+const os = require('os');
+const upload = multer({ dest: os.tmpdir() });
 const router = express.Router();
 const productImages = upload.fields([
 	{ name: 'image', maxCount: 1 },

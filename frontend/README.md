@@ -8,11 +8,25 @@ build and the API from the same origin. The frontend uses same-origin API
 requests by default. Set `VITE_API_BASE_URL` before building only when the API
 is hosted on a different origin.
 
-For separate Render web services, set `VITE_API_BASE_URL` on the frontend
-service to the backend service URL (for example, `https://your-api.onrender.com`)
-and redeploy the frontend. Set `FRONTEND_URL` on the backend service to the
-frontend service URL. The API base URL is shared by storefront and admin API
-requests.
+## Deploying to Vercel
+
+Import the repository into Vercel with the repository root as the project root.
+The root `vercel.json` builds this frontend, routes `/api/*` to the Express
+serverless function, and sends other paths to the SPA entry point. Keep
+`VITE_API_BASE_URL` unset so the frontend uses the same-origin API.
+
+Add these backend environment variables in the Vercel project settings:
+`MONGO_URL`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET`.
+Configure `EMAIL_USER` and `EMAIL_PASS` as well if order emails are needed.
+Vercel provides `NODE_ENV`; `PORT` and `FRONTEND_URL` are not needed for this
+same-origin deployment. Redeploy after setting or changing environment values.
+
+Product image uploads use temporary storage and are sent to Cloudinary; do not
+rely on the function filesystem for persistent uploads.
+Never add backend secrets to a `VITE_` variable; Vite exposes those variables
+to browser code. Keep payment and service secrets in backend/Vercel environment
+variables without the `VITE_` prefix.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

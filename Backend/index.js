@@ -11,7 +11,6 @@ const payments = require('./routes/payment');
 const analytics = require('./routes/analyatics');
 
 dotenv.config();
-connectDB();
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 const frontendOrigins = (process.env.FRONTEND_URL || '')
@@ -20,9 +19,7 @@ const frontendOrigins = (process.env.FRONTEND_URL || '')
   .filter(Boolean);
 
 app.use(cors({
-  origin:['https://werevalut-e-commerce-full-stack-website.onrender.com', 'http://localhost:5173' ],
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  origin: frontendOrigins.length ? frontendOrigins : '*'
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -59,7 +56,18 @@ if (isProduction) {
   });
 }
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`server is running on ${PORT}`);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`server is running on ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error('MongoDB connection failed:', error.message);
+      process.exitCode = 1;
+    });
+}
+
+module.exports = app;
