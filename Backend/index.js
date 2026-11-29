@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 const cors = require('cors');
@@ -44,12 +45,20 @@ app.use('/api', (req, res) => {
 
 if (isProduction) {
   const frontendDistPath = path.resolve(__dirname, '../frontend/dist');
-  app.use(express.static(frontendDistPath));
-  app.get('/{*path}', (req, res, next) => {
-    res.sendFile(path.join(frontendDistPath, 'index.html'), (error) => {
-      if (error) next(error);
+  const frontendIndexPath = path.join(frontendDistPath, 'index.html');
+
+  if (fs.existsSync(frontendIndexPath)) {
+    app.use(express.static(frontendDistPath));
+    app.get('/{*path}', (req, res, next) => {
+      res.sendFile(frontendIndexPath, (error) => {
+        if (error) next(error);
+      });
     });
-  });
+  } else {
+    app.get('/', (req, res) => {
+      res.send('WereValut Backend is working...');
+    });
+  }
 } else {
   app.get('/', (req, res) => {
     res.send('WereValut Backend is working...');
