@@ -1,11 +1,14 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
+import { TableSkeletonRows } from '../components/Skeletons';
 
 const AdminProducts = () => {
   const { user } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -16,6 +19,9 @@ const AdminProducts = () => {
         setProducts(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error('Could not load admin products:', error);
+        setError('Could not load products.');
+      } finally {
+        setLoading(false);
       }
     };
     fetchProducts();
@@ -41,7 +47,7 @@ const AdminProducts = () => {
       </div>
 
       <div style={{ overflowX: 'auto' }}>
-        <table style={tableStyle}>
+        <table style={tableStyle} aria-busy={loading}>
           <thead>
             <tr style={rowStyle}>
               <th style={thStyle}>ID</th>
@@ -53,7 +59,11 @@ const AdminProducts = () => {
             </tr>
           </thead>
           <tbody>
-            {products.map(product => (
+            {loading ? (
+              <TableSkeletonRows columns={6} />
+            ) : error ? (
+              <tr><td colSpan="6" role="alert">{error}</td></tr>
+            ) : products.map(product => (
               <tr key={product._id} style={rowStyle}>
                 <td style={tdStyle}>{product._id.substring(0, 8)}...</td>
                 <td style={tdStyle}>{product.name}</td>

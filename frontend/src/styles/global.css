@@ -7,11 +7,16 @@
   font-family: 'Outfit', sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+}
+
 body {
   background-color: #09090b;
   color: #fafafa;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .main-content {
@@ -91,4 +96,217 @@ h2 {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46; 
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] h2 {
+  background: none;
+  color: #1e293b;
+  -webkit-text-fill-color: #1e293b;
+}
+
+html[data-theme="light"] .app-content .shop-category-section > h2 {
+  color: #f97316 !important;
+  -webkit-text-fill-color: #f97316;
+}
+
+html[data-theme="light"] .app-content h1,
+html[data-theme="light"] .app-content h2,
+html[data-theme="light"] .app-content h3,
+html[data-theme="light"] .app-content h4,
+html[data-theme="light"] .app-content p,
+html[data-theme="light"] .app-content label,
+html[data-theme="light"] .app-content span,
+html[data-theme="light"] .app-content td,
+html[data-theme="light"] .app-content th {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .app-content .hero-banner,
+html[data-theme="light"] .app-content .product-card,
+html[data-theme="light"] .app-content .product-info,
+html[data-theme="light"] .app-content .product-detail,
+html[data-theme="light"] .app-content .auth-form,
+html[data-theme="light"] .app-content .cart-item,
+html[data-theme="light"] .app-content .cart-summary,
+html[data-theme="light"] .app-content .checkout-content,
+html[data-theme="light"] .app-content .admin-product-shell,
+html[data-theme="light"] .app-content .admin-gallery-card {
+  color: #334155;
+  background: #fff;
+  border-color: #e2e8f0;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .app-content .admin-design-section,
+html[data-theme="light"] .app-content .admin-bulk-import {
+  color: #334155;
+  background: #fff !important;
+  border-color: #fed7aa !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .app-content .admin-design-section h3,
+html[data-theme="light"] .app-content .admin-bulk-import h3 {
+  color: #c2410c !important;
+  background: none;
+  -webkit-text-fill-color: #c2410c;
+}
+
+html[data-theme="light"] .app-content .admin-design-section p,
+html[data-theme="light"] .app-content .admin-bulk-import > p {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .app-content .hero-banner {
+  background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.14), transparent 60%), linear-gradient(135deg, #fff 0%, #fff7ed 100%);
+}
+
+html[data-theme="light"] .app-content .hero-banner h1 {
+  text-shadow: none;
+}
+
+html[data-theme="light"] .app-content .product-info {
+  background: #fff;
+}
+
+html[data-theme="light"] .app-content .price,
+html[data-theme="light"] .app-content .detail-price {
+  color: #c2410c !important;
+}
+
+html[data-theme="light"] .app-content .product-info h3,
+html[data-theme="light"] .app-content .detail-description h4,
+html[data-theme="light"] .app-content .auth-form h2 {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .app-content .search-bar,
+html[data-theme="light"] .app-content .auth-form input,
+html[data-theme="light"] .app-content .shipping-form input,
+html[data-theme="light"] .app-content input,
+html[data-theme="light"] .app-content select,
+html[data-theme="light"] .app-content textarea {
+  color: #1e293b !important;
+  background: #fff !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .app-content input::placeholder,
+html[data-theme="light"] .app-content textarea::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="light"] .app-content .qty-controls button {
+  color: #334155;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .app-content .qty-controls button:hover,
+html[data-theme="light"] .app-content .btn,
+html[data-theme="light"] .app-content .btn-remove:hover,
+html[data-theme="light"] .app-content .detail-gallery-arrow {
+  color: #fff !important;
+}
+
+html[data-theme="light"] .app-content .detail-gallery-arrow {
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e293b !important;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .app-content .admin-photo-section > label,
+html[data-theme="light"] .app-content .admin-photo-section > h3,
+html[data-theme="light"] .app-content .admin-selected-count,
+html[data-theme="light"] .app-content .detail-description p {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .app-content .admin-file-input {
+  color: #334155;
+}
+
+html[data-theme="light"] .app-content .admin-gallery-delete {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+html[data-theme="light"] .app-content .in-stock {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .app-content .out-of-stock {
+  color: #b91c1c !important;
+}
+
+html[data-theme="light"] .app-content div[style*="background"] {
+  color: #334155 !important;
+  background: #fff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .app-content div[style*="color"] {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .app-content h1[style],
+html[data-theme="light"] .app-content h2[style],
+html[data-theme="light"] .app-content h3[style],
+html[data-theme="light"] .app-content h4[style],
+html[data-theme="light"] .app-content p[style],
+html[data-theme="light"] .app-content span[style],
+html[data-theme="light"] .app-content td[style],
+html[data-theme="light"] .app-content th[style] {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .app-content .most-loved-name,
+html[data-theme="light"] .app-content .most-loved-description,
+html[data-theme="light"] .app-content .most-loved-rating,
+html[data-theme="light"] .app-content .most-loved-mrp,
+html[data-theme="light"] .app-content .most-loved-mrp span {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="light"] .app-content .most-loved-stars .is-filled {
+  color: #fbbf24 !important;
+}
+
+html[data-theme="light"] footer {
+  color: #475569;
+  background: #fff !important;
+  border-top-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] footer p,
+html[data-theme="light"] footer a,
+html[data-theme="light"] footer div {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] footer h3 {
+  color: #c2410c !important;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

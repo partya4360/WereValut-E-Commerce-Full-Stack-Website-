@@ -1,12 +1,15 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
+import { DashboardSkeleton } from '../components/Skeletons';
 
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -30,6 +33,9 @@ const AdminDashboard = () => {
         }
       } catch (error) {
         console.error(error);
+        setError('Could not load dashboard metrics.');
+      } finally {
+        setLoading(false);
       }
     };
     fetchStats();
@@ -62,7 +68,11 @@ const AdminDashboard = () => {
       </div>
       <p style={{ color: '#a1a1aa', marginBottom: '30px', fontSize: '1.1rem' }}>Welcome back, <span style={{color: '#fff'}}>{user?.name}</span></p>
       
-      {stats ? (
+      {loading ? (
+        <DashboardSkeleton />
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : stats ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
           <div style={cardStyle}>
             <h4 style={{ color: '#a1a1aa', fontSize: '1rem' }}>Total Orders</h4>
@@ -81,9 +91,7 @@ const AdminDashboard = () => {
             <div style={numberStyle}>₹{stats.totalRevenue.toFixed(2)}</div>
           </div>
         </div>
-      ) : (
-        <div style={{ textAlign: 'center', margin: '50px 0', color: '#f97316' }}>Loading metrics...</div>
-      )}
+      ) : null}
 
       <div style={{ marginTop: '40px', padding: '30px', background: '#18181b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
         <h3 style={{ marginBottom: '25px', color: '#f97316' }}>Administrative Controls</h3>
@@ -92,6 +100,7 @@ const AdminDashboard = () => {
           <button className="btn" onClick={() => navigate('/admin/products')} style={{ background: '#3f3f46' }}>📦 Manage Products</button>
           <button className="btn" onClick={() => navigate('/admin/orders')} style={{ background: '#3f3f46' }}>🚚 Manage Orders</button>
           <button className="btn" onClick={() => navigate('/admin/users')} style={{ background: '#3f3f46' }}>👥 Users Directory</button>
+          <button className="btn" onClick={() => navigate('/admin/design')} style={{ background: '#3f3f46' }}>🎨 Website Design</button>
         </div>
       </div>
     </div>

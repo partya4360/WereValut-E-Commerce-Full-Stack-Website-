@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../redux/cartSlice';
+import { ProductDetailSkeleton } from '../components/Skeletons';
 import '../styles/product.css';
 import { API_BASE_URL } from '../config';
 
@@ -57,7 +58,7 @@ const ProductDetail = () => {
     }
   };
 
-  if (loading) return <div style={{ textAlign: 'center', margin: '100px', color: '#f97316' }}>Loading Product...</div>;
+  if (loading) return <ProductDetailSkeleton />;
   if (!product) return <div style={{ textAlign: 'center', margin: '100px', color: '#ef4444' }}>Product Not Found</div>;
 
   return (

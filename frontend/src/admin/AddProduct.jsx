@@ -1,8 +1,19 @@
-import React, { useState, useContext } from 'react';
+import { useRef, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import '../styles/admin-product.css';
 import { API_BASE_URL } from '../config';
+
+const productCategories = [
+  'Shirts',
+  'Pants',
+  'T-Shirts',
+  'Ethnic Wear',
+  'Sarees',
+  'One Piece',
+  'Kurtis',
+  'Dupatta'
+];
 
 const AddProduct = () => {
   const { user } = useContext(AuthContext);
@@ -14,6 +25,10 @@ const AddProduct = () => {
   const [image, setImage] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [spreadsheetFile, setSpreadsheetFile] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState(null);
+  const spreadsheetInputRef = useRef(null);
 
   if (!user || user.role !== 'admin') {
     navigate('/');
@@ -22,6 +37,7 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.category) return alert('Please select a product category');
     if (!image) return alert('Please select an image');
     
     setLoading(true);
@@ -55,9 +71,83 @@ const AddProduct = () => {
     }
   };
 
+  const handleSpreadsheetImport = async (event) => {
+    event.preventDefault();
+    if (!spreadsheetFile) {
+      setImportStatus({ type: 'error', message: 'Please choose an .xlsx or .csv file.' });
+      return;
+    }
+
+    setImporting(true);
+    setImportStatus(null);
+    const data = new FormData();
+    data.append('file', spreadsheetFile);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/products/bulk`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${user.token}` },
+        body: data
+      });
+      const responseData = await res.json();
+      if (!res.ok) {
+        const details = Array.isArray(responseData.errors) ? `\n${responseData.errors.join('\n')}` : '';
+        throw new Error(`${responseData.message || 'Could not import products.'}${details}`);
+      }
+
+      setImportStatus({
+        type: 'success',
+        message: `${responseData.importedCount} products imported successfully.`
+      });
+      setSpreadsheetFile(null);
+      if (spreadsheetInputRef.current) spreadsheetInputRef.current.value = '';
+    } catch (error) {
+      console.error('Could not import spreadsheet products:', error);
+      setImportStatus({ type: 'error', message: error.message });
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="admin-product-shell">
       <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Add New Product</h2>
+      <section className="admin-bulk-import">
+        <h3>Import Products from Excel/CSV</h3>
+        <p>
+          Use columns: Name, Description, Price, Category, Stock, Main Image.
+          Main Image must contain a public HTTPS URL. Import up to 100 products per file.
+        </p>
+        <form onSubmit={handleSpreadsheetImport} className="admin-product-form">
+          <div className="admin-photo-section">
+            <label htmlFor="product-spreadsheet">Excel or CSV file</label>
+            <input
+              ref={spreadsheetInputRef}
+              id="product-spreadsheet"
+              type="file"
+              accept=".xlsx,.csv"
+              required
+              onChange={(event) => {
+                setSpreadsheetFile(event.target.files?.[0] || null);
+                setImportStatus(null);
+              }}
+              className="admin-file-input"
+            />
+          </div>
+          <button type="submit" disabled={importing} className="btn">
+            {importing ? 'Importing Products...' : 'Import Products'}
+          </button>
+          {importStatus && (
+            <p
+              role="status"
+              className="admin-import-status"
+              style={{ color: importStatus.type === 'success' ? '#10b981' : '#f87171' }}
+            >
+              {importStatus.message}
+            </p>
+          )}
+        </form>
+      </section>
       <form onSubmit={handleSubmit} className="admin-product-form">
         <input 
           type="text" placeholder="Product Name" required 
@@ -74,11 +164,22 @@ const AddProduct = () => {
           onChange={(e) => setFormData({...formData, price: e.target.value})} 
           style={inputStyle} 
         />
-        <input 
-          type="text" placeholder="Category" required 
-          onChange={(e) => setFormData({...formData, category: e.target.value})} 
-          style={inputStyle} 
-        />
+        <div className="admin-category-select" role="group" aria-label="Product category" aria-required="true">
+          <span className="admin-category-label">Select Category</span>
+          <div className="admin-category-options">
+            {productCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`admin-category-option${formData.category === category ? ' is-selected' : ''}`}
+                aria-pressed={formData.category === category}
+                onClick={() => setFormData((existing) => ({ ...existing, category }))}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
         <input 
           type="number" placeholder="Stock Quantity" required 
           onChange={(e) => setFormData({...formData, stock: e.target.value})} 

@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import '../styles/admin-product.css';
 import { API_BASE_URL } from '../config';
+import { EditProductSkeleton } from '../components/Skeletons';
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -15,13 +16,25 @@ const EditProduct = () => {
   const [galleryImages, setGalleryImages] = useState([]);
   const [deletingImageId, setDeletingImageId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
+  const [fetchError, setFetchError] = useState('');
 
   useEffect(() => {
     const fetchProduct = async () => {
-      const res = await fetch(`${API_BASE_URL}/api/products/${id}`);
-      const data = await res.json();
-      setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock });
-      setGalleryImages(data.galleryImages || []);
+      setFetching(true);
+      setFetchError('');
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/products/${id}`);
+        if (!res.ok) throw new Error(`Could not load product (${res.status})`);
+        const data = await res.json();
+        setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock });
+        setGalleryImages(data.galleryImages || []);
+      } catch (error) {
+        console.error('Could not load product for editing:', error);
+        setFetchError('Could not load this product.');
+      } finally {
+        setFetching(false);
+      }
     };
     fetchProduct();
   }, [id]);
@@ -72,6 +85,9 @@ const EditProduct = () => {
       setDeletingImageId(null);
     }
   };
+
+  if (fetching) return <EditProductSkeleton />;
+  if (fetchError) return <div className="admin-product-shell" role="alert">{fetchError}</div>;
 
   return (
     <div className="admin-product-shell">

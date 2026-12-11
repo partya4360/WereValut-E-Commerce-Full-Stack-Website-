@@ -1,13 +1,15 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
+import { OrderListSkeleton } from '../components/Skeletons';
 
 const Profile = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState('');
 
   useEffect(() => {
     if (!user) {
@@ -28,10 +30,12 @@ const Profile = () => {
              logout();
              navigate('/login');
           }
+          setOrdersError('Could not load your order history.');
           setOrders([]);
         }
       } catch (error) {
         console.error(error);
+        setOrdersError('Could not load your order history.');
       } finally {
         setLoading(false);
       }
@@ -63,7 +67,9 @@ const Profile = () => {
 
       <h3 style={{ color: '#f97316', marginBottom: '20px', fontSize: '1.5rem' }}>Order History</h3>
       {loading ? (
-        <p style={{ color: '#a1a1aa' }}>Fetching your orders...</p>
+        <OrderListSkeleton />
+      ) : ordersError ? (
+        <p role="alert">{ordersError}</p>
       ) : orders.length === 0 ? (
         <div style={{ background: '#09090b', padding: '30px', borderRadius: '8px', textAlign: 'center', border: '1px solid #27272a' }}>
           <p style={{ color: '#a1a1aa', marginBottom: '15px' }}>You haven't placed any orders yet.</p>

@@ -1,12 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/Product';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import '../styles/product.css';
 import { API_BASE_URL } from '../config';
 
 const Shop = () => {
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const category = searchParams.get('category')?.toLowerCase();
+  const categoryLabels = {
+    men: 'Mens',
+    women: 'Womens',
+    shirt: 'Shirt',
+    pants: 'Pants',
+    kurti: 'Kurties',
+    't-shirt': 'T-Shirts',
+    saree: 'Sarees',
+    'one piece': 'One Piece',
+    leggings: 'Leggings',
+    dupatta: 'Dupatta',
+    top: 'Top',
+  };
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -24,11 +41,22 @@ const Shop = () => {
     fetchProducts();
   }, []);
 
-  const filteredProducts = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
+    const productCategory = product.category?.toLowerCase() || '';
+    const matchesCategory = !category || (
+      category === 'men'
+        ? productCategory.includes('men') && !productCategory.includes('women')
+        : category === 'women'
+          ? productCategory.includes('women')
+          : productCategory.includes(category)
+    );
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="shop-container">
-      <h2>All Products</h2>
+      <h2>{category ? `${categoryLabels[category] || category} Products` : 'All Products'}</h2>
       <input 
         type="text" 
         placeholder="Search products..." 
@@ -37,7 +65,7 @@ const Shop = () => {
         className="search-bar"
       />
       {loading ? (
-        <div>Loading...</div>
+        <ProductGridSkeleton count={8} />
       ) : (
         <div className="product-grid">
           {filteredProducts.map((product) => (

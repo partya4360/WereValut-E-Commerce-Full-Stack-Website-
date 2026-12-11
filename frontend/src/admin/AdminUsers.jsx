@@ -1,18 +1,29 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { API_BASE_URL } from '../config';
 import { AuthContext } from '../context/AuthContext';
+import { TableSkeletonRows } from '../components/Skeletons';
 
 const AdminUsers = () => {
   const { user } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const res = await fetch(`${API_BASE_URL}/api/auth/users`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setUsers(Array.isArray(data) ? data : []);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/users`, {
+          headers: { Authorization: `Bearer ${user.token}` }
+        });
+        if (!res.ok) throw new Error(`Could not load users (${res.status})`);
+        const data = await res.json();
+        setUsers(Array.isArray(data) ? data : []);
+      } catch (fetchError) {
+        console.error('Could not load admin users:', fetchError);
+        setError('Could not load users.');
+      } finally {
+        setLoading(false);
+      }
     };
     fetchUsers();
   }, [user]);
@@ -21,7 +32,7 @@ const AdminUsers = () => {
     <div style={containerStyle}>
       <h2 style={{ color: '#f97316', marginBottom: '20px' }}>User Directory</h2>
       <div style={{ overflowX: 'auto' }}>
-        <table style={tableStyle}>
+        <table style={tableStyle} aria-busy={loading}>
           <thead>
             <tr style={rowStyle}>
               <th style={thStyle}>ID</th>
@@ -32,7 +43,11 @@ const AdminUsers = () => {
             </tr>
           </thead>
           <tbody>
-            {users.map(u => (
+            {loading ? (
+              <TableSkeletonRows columns={5} />
+            ) : error ? (
+              <tr><td colSpan="5" role="alert">{error}</td></tr>
+            ) : users.map(u => (
               <tr key={u._id} style={rowStyle}>
                 <td style={tdStyle}>{u._id.substring(0, 8)}...</td>
                 <td style={tdStyle}>{u.name}</td>

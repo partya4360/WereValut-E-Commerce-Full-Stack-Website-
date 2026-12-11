@@ -1,18 +1,29 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { API_BASE_URL } from '../config';
 import { AuthContext } from '../context/AuthContext';
+import { TableSkeletonRows } from '../components/Skeletons';
 
 const AdminOrders = () => {
   const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchOrders = async () => {
-      const res = await fetch(`${API_BASE_URL}/api/orders`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setOrders(Array.isArray(data) ? data : []);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/orders`, {
+          headers: { Authorization: `Bearer ${user.token}` }
+        });
+        if (!res.ok) throw new Error(`Could not load orders (${res.status})`);
+        const data = await res.json();
+        setOrders(Array.isArray(data) ? data : []);
+      } catch (fetchError) {
+        console.error('Could not load admin orders:', fetchError);
+        setError('Could not load orders.');
+      } finally {
+        setLoading(false);
+      }
     };
     fetchOrders();
   }, [user]);
@@ -32,7 +43,7 @@ const AdminOrders = () => {
     <div style={containerStyle}>
       <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Manage Orders</h2>
       <div style={{ overflowX: 'auto' }}>
-        <table style={tableStyle}>
+        <table style={tableStyle} aria-busy={loading}>
           <thead>
             <tr style={rowStyle}>
               <th style={thStyle}>ORDER ID</th>
@@ -43,7 +54,11 @@ const AdminOrders = () => {
             </tr>
           </thead>
           <tbody>
-            {orders.map(order => (
+            {loading ? (
+              <TableSkeletonRows columns={5} />
+            ) : error ? (
+              <tr><td colSpan="5" role="alert">{error}</td></tr>
+            ) : orders.map(order => (
               <tr key={order._id} style={rowStyle}>
                 <td style={tdStyle}>{order._id.substring(0, 8)}...</td>
                 <td style={tdStyle}>{order.userId?.name || 'Deleted User'}</td>
