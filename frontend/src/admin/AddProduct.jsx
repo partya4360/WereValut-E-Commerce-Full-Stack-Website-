@@ -28,6 +28,7 @@ const AddProduct = () => {
   const [spreadsheetFile, setSpreadsheetFile] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState(null);
+  const [addMethod, setAddMethod] = useState('single');
   const spreadsheetInputRef = useRef(null);
 
   if (!user || user.role !== 'admin') {
@@ -82,6 +83,7 @@ const AddProduct = () => {
     setImportStatus(null);
     const data = new FormData();
     data.append('file', spreadsheetFile);
+    data.append('category', formData.category);
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/products/bulk`, {
@@ -97,7 +99,7 @@ const AddProduct = () => {
 
       setImportStatus({
         type: 'success',
-        message: `${responseData.importedCount} products imported successfully.`
+        message: `${responseData.createdCount} products added, ${responseData.updatedCount} existing products updated.`
       });
       setSpreadsheetFile(null);
       if (spreadsheetInputRef.current) spreadsheetInputRef.current.value = '';
@@ -112,109 +114,147 @@ const AddProduct = () => {
   return (
     <div className="admin-product-shell">
       <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Add New Product</h2>
-      <section className="admin-bulk-import">
-        <h3>Import Products from Excel/CSV</h3>
-        <p>
-          Use columns: Name, Description, Price, Category, Stock, Main Image.
-          Main Image must contain a public HTTPS URL. Import up to 100 products per file.
-        </p>
-        <form onSubmit={handleSpreadsheetImport} className="admin-product-form">
-          <div className="admin-photo-section">
-            <label htmlFor="product-spreadsheet">Excel or CSV file</label>
-            <input
-              ref={spreadsheetInputRef}
-              id="product-spreadsheet"
-              type="file"
-              accept=".xlsx,.csv"
-              required
-              onChange={(event) => {
-                setSpreadsheetFile(event.target.files?.[0] || null);
+      <div className="admin-category-select" role="group" aria-label="Product category" aria-required="true">
+        <span className="admin-category-label">Select Category</span>
+        <div className="admin-category-options">
+          {productCategories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={`admin-category-option${formData.category === category ? ' is-selected' : ''}`}
+              aria-pressed={formData.category === category}
+              onClick={() => {
+                setFormData((existing) => ({ ...existing, category }));
                 setImportStatus(null);
+                setAddMethod('single');
               }}
-              className="admin-file-input"
-            />
-          </div>
-          <button type="submit" disabled={importing} className="btn">
-            {importing ? 'Importing Products...' : 'Import Products'}
-          </button>
-          {importStatus && (
-            <p
-              role="status"
-              className="admin-import-status"
-              style={{ color: importStatus.type === 'success' ? '#10b981' : '#f87171' }}
             >
-              {importStatus.message}
-            </p>
-          )}
-        </form>
-      </section>
-      <form onSubmit={handleSubmit} className="admin-product-form">
-        <input 
-          type="text" placeholder="Product Name" required 
-          onChange={(e) => setFormData({...formData, name: e.target.value})} 
-          style={inputStyle} 
-        />
-        <textarea 
-          placeholder="Description" required rows="4"
-          onChange={(e) => setFormData({...formData, description: e.target.value})} 
-          style={inputStyle} 
-        />
-        <input 
-          type="number" placeholder="Price" required 
-          onChange={(e) => setFormData({...formData, price: e.target.value})} 
-          style={inputStyle} 
-        />
-        <div className="admin-category-select" role="group" aria-label="Product category" aria-required="true">
-          <span className="admin-category-label">Select Category</span>
-          <div className="admin-category-options">
-            {productCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                className={`admin-category-option${formData.category === category ? ' is-selected' : ''}`}
-                aria-pressed={formData.category === category}
-                onClick={() => setFormData((existing) => ({ ...existing, category }))}
-              >
-                {category}
-              </button>
-            ))}
+              {category}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {formData.category && (
+        <>
+          <div className="admin-add-methods" role="group" aria-label="Choose product add method">
+            <button
+              type="button"
+              className={`admin-add-method${addMethod === 'single' ? ' is-selected' : ''}`}
+              aria-pressed={addMethod === 'single'}
+              onClick={() => setAddMethod('single')}
+            >
+              <strong>Add 1 Product</strong>
+              <span>Add product details manually</span>
+            </button>
+            <button
+              type="button"
+              className={`admin-add-method${addMethod === 'excel' ? ' is-selected' : ''}`}
+              aria-pressed={addMethod === 'excel'}
+              onClick={() => setAddMethod('excel')}
+            >
+              <strong>Import Excel / CSV</strong>
+              <span>Add multiple products for {formData.category}</span>
+            </button>
           </div>
-        </div>
-        <input 
-          type="number" placeholder="Stock Quantity" required 
-          onChange={(e) => setFormData({...formData, stock: e.target.value})} 
-          style={inputStyle} 
-        />
-        
-        <div className="admin-photo-section">
-          <label htmlFor="main-product-image">Main Product Photo</label>
-          <input 
-            id="main-product-image"
-            type="file" accept="image/*" required
-            onChange={(e) => setImage(e.target.files[0])} 
-            className="admin-file-input"
-          />
-        </div>
 
-        <div className="admin-photo-section">
-          <label htmlFor="gallery-product-images">Additional Product Photos</label>
-          <input
-            id="gallery-product-images"
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
-            className="admin-file-input"
-          />
-          {galleryImages.length > 0 && (
-            <p className="admin-selected-count">{galleryImages.length} additional photos selected</p>
+          {addMethod === 'excel' ? (
+            <section className="admin-bulk-import">
+              <h3>Import {formData.category} Products</h3>
+              <p>
+                Upload an .xlsx or .csv file with up to 100 products.
+                Required columns: Name, Description, Price, Main Photo URL.
+                Stock is optional and defaults to 0. Image URLs must be publicly accessible HTTPS links.
+              </p>
+              <form onSubmit={handleSpreadsheetImport} className="admin-product-form">
+                <div className="admin-photo-section">
+                  <label htmlFor="product-spreadsheet">Excel or CSV file</label>
+                  <input
+                    ref={spreadsheetInputRef}
+                    id="product-spreadsheet"
+                    type="file"
+                    accept=".xlsx,.csv"
+                    required
+                    onChange={(event) => {
+                      setSpreadsheetFile(event.target.files?.[0] || null);
+                      setImportStatus(null);
+                    }}
+                    className="admin-file-input"
+                  />
+                </div>
+                <button type="submit" disabled={importing} className="btn">
+                  {importing ? 'Importing Products...' : `Import ${formData.category} Products`}
+                </button>
+                {importStatus && (
+                  <p
+                    role="status"
+                    className="admin-import-status"
+                    style={{ color: importStatus.type === 'success' ? '#10b981' : '#f87171' }}
+                  >
+                    {importStatus.message}
+                  </p>
+                )}
+              </form>
+            </section>
+          ) : (
+            <form onSubmit={handleSubmit} className="admin-product-form">
+              <input
+                type="text" placeholder="Product Name" required
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                style={inputStyle}
+              />
+              <textarea
+                placeholder="Description" required rows="4"
+                value={formData.description}
+                onChange={(e) => setFormData({...formData, description: e.target.value})}
+                style={inputStyle}
+              />
+              <input
+                type="number" placeholder="Price" required
+                value={formData.price}
+                onChange={(e) => setFormData({...formData, price: e.target.value})}
+                style={inputStyle}
+              />
+              <input
+                type="number" placeholder="Stock Quantity" required
+                value={formData.stock}
+                onChange={(e) => setFormData({...formData, stock: e.target.value})}
+                style={inputStyle}
+              />
+
+              <div className="admin-photo-section">
+                <label htmlFor="main-product-image">Main Product Photo</label>
+                <input
+                  id="main-product-image"
+                  type="file" accept="image/*" required
+                  onChange={(e) => setImage(e.target.files[0])}
+                  className="admin-file-input"
+                />
+              </div>
+
+              <div className="admin-photo-section">
+                <label htmlFor="gallery-product-images">Additional Product Photos</label>
+                <input
+                  id="gallery-product-images"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => setGalleryImages(Array.from(e.target.files || []))}
+                  className="admin-file-input"
+                />
+                {galleryImages.length > 0 && (
+                  <p className="admin-selected-count">{galleryImages.length} additional photos selected</p>
+                )}
+              </div>
+
+              <button type="submit" disabled={loading} className="btn" style={{ marginTop: '10px' }}>
+                {loading ? 'Uploading & Creating...' : `Publish ${formData.category} Product`}
+              </button>
+            </form>
           )}
-        </div>
-
-        <button type="submit" disabled={loading} className="btn" style={{ marginTop: '10px' }}>
-          {loading ? 'Uploading & Creating...' : 'Publish Product'}
-        </button>
-      </form>
+        </>
+      )}
     </div>
   );
 };

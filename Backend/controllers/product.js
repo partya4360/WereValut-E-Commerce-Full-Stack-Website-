@@ -24,7 +24,7 @@ const normalizeHeader = (value) => String(value ?? '')
     .trim()
     .toLowerCase()
     .replace(/^\uFEFF/, '')
-    .replace(/[\s_-]+/g, '');
+    .replace(/[^a-z0-9]/g, '');
 
 const importProductsFromSpreadsheet = async (req, res) => {
     if (!req.file) {
@@ -33,6 +33,13 @@ const importProductsFromSpreadsheet = async (req, res) => {
 
     let importStage = 'reading';
     try {
+        const selectedCategory = String(req.body.category || '').trim();
+        const selectedCategoryKey = normalizeHeader(selectedCategory);
+        const selectedCategoryName = categoryNames.get(selectedCategoryKey);
+        if (selectedCategory && !selectedCategoryName) {
+            return res.status(400).json({ message: 'Invalid product category.' });
+        }
+
         const workbook = XLSX.readFile(req.file.path, { cellFormula: false });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) {
@@ -50,13 +57,16 @@ const importProductsFromSpreadsheet = async (req, res) => {
             headers.map((header, index) => [normalizeHeader(header), index])
         );
         const columns = {
-            name: ['name', 'productname'],
-            description: ['description', 'productdescription'],
-            price: ['price'],
-            category: ['category'],
+            name: ['name', 'productname', 'sareename'],
+            description: ['description', 'productdescription', '2linedescription'],
+            price: ['price', 'marketpriceinr'],
             stock: ['stock', 'stockquantity', 'quantity'],
-            imageUrl: ['mainimage', 'mainimageurl', 'imageurl', 'image']
+            imageUrl: ['mainimage', 'mainimageurl', 'mainphotourl', 'imageurl', 'image'],
+            rating: ['rating', 'customerrating', 'customerratingoutof5']
         };
+        if (!selectedCategory) {
+            columns.category = ['category'];
+        }
         const columnIndexes = {};
         const missingColumns = [];
         const columnLabels = {
@@ -65,14 +75,15 @@ const importProductsFromSpreadsheet = async (req, res) => {
             price: 'Price',
             category: 'Category',
             stock: 'Stock',
-            imageUrl: 'Main Image'
+            imageUrl: 'Main Image',
+            rating: 'Rating'
         };
 
         Object.entries(columns).forEach(([field, aliases]) => {
             const header = aliases.find((alias) => headerIndexes.has(alias));
             if (header) {
                 columnIndexes[field] = headerIndexes.get(header);
-            } else {
+            } else if (field !== 'stock' && field !== 'rating') {
                 missingColumns.push(columnLabels[field]);
             }
         });
@@ -98,13 +109,18 @@ const importProductsFromSpreadsheet = async (req, res) => {
         const errors = [];
 
         productRows.forEach(({ row, rowNumber }) => {
-            const getValue = (field) => row[columnIndexes[field]] ?? '';
+            const getValue = (field) => columnIndexes[field] === undefined ? '' : row[columnIndexes[field]] ?? '';
             const name = String(getValue('name')).trim();
             const description = String(getValue('description')).trim();
-            const categoryKey = normalizeHeader(getValue('category'));
-            const category = categoryNames.get(categoryKey);
+            const categoryKey = selectedCategoryName
+                ? selectedCategoryKey
+                : normalizeHeader(getValue('category'));
+            const category = selectedCategoryName || categoryNames.get(categoryKey);
             const price = Number(String(getValue('price')).replace(/,/g, '').trim());
-            const stock = Number(String(getValue('stock')).replace(/,/g, '').trim());
+            const rawStock = String(getValue('stock')).replace(/,/g, '').trim();
+            const stock = rawStock === '' ? undefined : Number(rawStock);
+            const rawRating = String(getValue('rating')).trim();
+            const rating = rawRating === '' ? undefined : Number(rawRating);
             const rawImageUrl = String(getValue('imageUrl')).trim();
             const rowErrors = [];
             let imageUrl = '';
@@ -113,7 +129,12 @@ const importProductsFromSpreadsheet = async (req, res) => {
             if (!description) rowErrors.push('Description is required');
             if (!Number.isFinite(price) || price <= 0) rowErrors.push('Price must be a positive number');
             if (!category) rowErrors.push('Category must match one of the available categories');
-            if (!Number.isInteger(stock) || stock < 0) rowErrors.push('Stock must be a non-negative whole number');
+            if (stock !== undefined && (!Number.isInteger(stock) || stock < 0)) {
+                rowErrors.push('Stock must be a non-negative whole number');
+            }
+            if (rating !== undefined && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
+                rowErrors.push('Rating must be a number from 0 to 5');
+            }
 
             try {
                 const parsedImageUrl = new URL(rawImageUrl);
@@ -129,7 +150,15 @@ const importProductsFromSpreadsheet = async (req, res) => {
             if (rowErrors.length) {
                 errors.push(`Row ${rowNumber}: ${rowErrors.join('; ')}`);
             } else {
-                products.push({ name, description, price, category, stock, imageUrl });
+                products.push({
+                    name,
+                    description,
+                    price,
+                    category,
+                    ...(stock === undefined ? {} : { stock }),
+                    ...(rating === undefined ? {} : { rating }),
+                    imageUrl
+                });
             }
         });
 
@@ -141,10 +170,37 @@ const importProductsFromSpreadsheet = async (req, res) => {
         }
 
         importStage = 'saving';
-        const savedProducts = await Product.insertMany(products);
+        const result = await Product.bulkWrite(products.map((product) => {
+            const fieldsToSet = {
+                name: product.name,
+                description: product.description,
+                price: product.price,
+                category: product.category,
+                imageUrl: product.imageUrl
+            };
+            const fieldsOnInsert = {};
+            if (product.stock === undefined) {
+                fieldsOnInsert.stock = 0;
+            } else {
+                fieldsToSet.stock = product.stock;
+            }
+            if (product.rating !== undefined) {
+                fieldsToSet.rating = product.rating;
+            }
+
+            return {
+                updateOne: {
+                    filter: { name: product.name, category: product.category },
+                    update: { $set: fieldsToSet, $setOnInsert: fieldsOnInsert },
+                    upsert: true
+                }
+            };
+        }));
         res.status(201).json({
             message: 'Products imported successfully.',
-            importedCount: savedProducts.length
+            importedCount: result.upsertedCount + result.matchedCount,
+            createdCount: result.upsertedCount,
+            updatedCount: result.matchedCount
         });
     } catch (error) {
         console.error('Failed to import products from spreadsheet:', error);

@@ -404,6 +404,8 @@
 }
 
 .product-card {
+  width: calc(100% - 0.5rem);
+  justify-self: center;
   background: #18181b;
   border-radius: 12px;
   overflow: hidden;
@@ -421,10 +423,12 @@
 }
 
 .product-image {
+  display: block;
   width: 100%;
-  height: 260px;
-  object-fit: contain;
-  padding: 10px;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  padding: 0;
   background: #f4f4f5;
 }
 
@@ -698,10 +702,11 @@
 
 @media (max-width: 480px) {
   .product-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  .product-image {
-    height: 280px;
+  .product-info {
+    padding: 12px;
   }
 }
