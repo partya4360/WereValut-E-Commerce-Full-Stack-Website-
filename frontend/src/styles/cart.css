@@ -37,9 +37,9 @@
   width: 190px;
   aspect-ratio: 1;
   height: auto;
-  object-fit: contain;
+  object-fit: cover;
   background: #27272a;
-  padding: 10px;
+  padding: 0;
   border-radius: 8px;
   margin-right: 24px;
 }

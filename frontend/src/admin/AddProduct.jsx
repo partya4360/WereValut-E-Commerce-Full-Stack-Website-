@@ -165,6 +165,7 @@ const AddProduct = () => {
                 Upload an .xlsx or .csv file with up to 100 products.
                 Required columns: Name, Description, Price, Main Photo URL.
                 Stock is optional and defaults to 0. Image URLs must be publicly accessible HTTPS links.
+                Re-imports update matching products by name and category, or by a unique Main Photo URL if the name changes.
               </p>
               <form onSubmit={handleSpreadsheetImport} className="admin-product-form">
                 <div className="admin-photo-section">

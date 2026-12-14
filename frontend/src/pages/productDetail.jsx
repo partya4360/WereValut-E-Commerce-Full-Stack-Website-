@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../redux/cartSlice';
 import { ProductDetailSkeleton } from '../components/Skeletons';
@@ -63,12 +63,6 @@ const ProductDetail = () => {
 
   return (
     <div className="product-detail-wrapper">
-
-      {/* Breadcrumb Navigation */}
-      <div style={{ color: '#a1a1aa', marginBottom: '20px', fontSize: '0.95rem' }}>
-        <Link to="/" style={{ color: '#f97316' }}>Home</Link> / <Link to="/shop" style={{ color: '#f97316' }}>Shop</Link> / {product.category} / <span style={{ color: '#fff' }}>{product.name}</span>
-      </div>
-
       <div className="product-detail">
         <div className="detail-gallery">
           <div className="detail-main-image">

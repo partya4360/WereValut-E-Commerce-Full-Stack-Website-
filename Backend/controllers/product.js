@@ -26,6 +26,8 @@ const normalizeHeader = (value) => String(value ?? '')
     .replace(/^\uFEFF/, '')
     .replace(/[^a-z0-9]/g, '');
 
+const normalizeProductName = (value) => String(value ?? '').trim().toLowerCase();
+
 const importProductsFromSpreadsheet = async (req, res) => {
     if (!req.file) {
         return res.status(400).json({ message: 'Please upload an Excel or CSV file.' });
@@ -170,7 +172,46 @@ const importProductsFromSpreadsheet = async (req, res) => {
         }
 
         importStage = 'saving';
-        const result = await Product.bulkWrite(products.map((product) => {
+        const existingProducts = await Product.find({
+            $or: products.flatMap((product) => [
+                { name: product.name, category: product.category },
+                { imageUrl: product.imageUrl }
+            ])
+        }).select('_id name category imageUrl');
+        const usedProductIds = new Set();
+        const operations = [];
+
+        for (const [index, product] of products.entries()) {
+            const rowNumber = productRows[index].rowNumber;
+            const matchingByName = existingProducts.filter((existingProduct) =>
+                normalizeProductName(existingProduct.name) === normalizeProductName(product.name)
+                && normalizeHeader(existingProduct.category) === normalizeHeader(product.category)
+            );
+            const matchingByImage = existingProducts.filter((existingProduct) =>
+                existingProduct.imageUrl === product.imageUrl
+            );
+            let existingProduct;
+
+            if (matchingByName.length > 1) {
+                errors.push(`Row ${rowNumber}: More than one existing product has this name and category.`);
+                continue;
+            } else if (matchingByName.length === 1) {
+                existingProduct = matchingByName[0];
+            } else if (matchingByImage.length > 1) {
+                errors.push(`Row ${rowNumber}: This image URL belongs to more than one existing product; keep the product name unchanged or use a unique image URL.`);
+                continue;
+            } else if (matchingByImage.length === 1) {
+                existingProduct = matchingByImage[0];
+            }
+
+            if (existingProduct && usedProductIds.has(String(existingProduct._id))) {
+                errors.push(`Row ${rowNumber}: Multiple spreadsheet rows match the same existing product.`);
+                continue;
+            }
+            if (existingProduct) {
+                usedProductIds.add(String(existingProduct._id));
+            }
+
             const fieldsToSet = {
                 name: product.name,
                 description: product.description,
@@ -188,14 +229,25 @@ const importProductsFromSpreadsheet = async (req, res) => {
                 fieldsToSet.rating = product.rating;
             }
 
-            return {
+            operations.push({
                 updateOne: {
-                    filter: { name: product.name, category: product.category },
+                    filter: existingProduct
+                        ? { _id: existingProduct._id }
+                        : { name: product.name, category: product.category },
                     update: { $set: fieldsToSet, $setOnInsert: fieldsOnInsert },
-                    upsert: true
+                    upsert: !existingProduct
                 }
-            };
-        }));
+            });
+        }
+
+        if (errors.length) {
+            return res.status(400).json({
+                message: 'No products were imported. Fix the following rows and try again.',
+                errors
+            });
+        }
+
+        const result = await Product.bulkWrite(operations);
         res.status(201).json({
             message: 'Products imported successfully.',
             importedCount: result.upsertedCount + result.matchedCount,
@@ -222,7 +274,27 @@ const importProductsFromSpreadsheet = async (req, res) => {
 
 const getProducts = async (req, res) => {
     try {
-        const products = await Product.find({});
+        const filter = {};
+        const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
+        const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+        if (name) {
+            const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            filter.name = new RegExp(escapedName, 'i');
+        }
+        if (category) {
+            const escapedCategory = category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            filter.category = new RegExp(escapedCategory, 'i');
+        }
+
+        const productsQuery = Product.find(filter);
+        const limit = Number.parseInt(req.query.limit, 10);
+        if (Number.isInteger(limit) && limit > 0) {
+            productsQuery
+                .select('name price category imageUrl')
+                .limit(Math.min(limit, 100))
+                .lean();
+        }
+        const products = await productsQuery;
         res.json(products);
     } catch (error) {
         console.error('Failed to fetch products:', error);

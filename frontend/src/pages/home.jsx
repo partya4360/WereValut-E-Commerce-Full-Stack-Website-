@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../components/Product';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import { API_BASE_URL } from '../config';
@@ -9,7 +9,10 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [heroImages, setHeroImages] = useState([]);
   const [mostLovedProducts, setMostLovedProducts] = useState([]);
+  const [openingMostLovedIndex, setOpeningMostLovedIndex] = useState(null);
+  const [mostLovedError, setMostLovedError] = useState('');
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const navigate = useNavigate();
   const [isPhoneSize, setIsPhoneSize] = useState(() => window.matchMedia('(max-width: 700px)').matches);
   const touchStart = useRef(null);
   const categories = [
@@ -27,7 +30,6 @@ const Home = () => {
     const phoneMedia = window.matchMedia('(max-width: 700px)');
     const updatePhoneSize = (event) => setIsPhoneSize(event.matches);
     phoneMedia.addEventListener('change', updatePhoneSize);
-    setIsPhoneSize(phoneMedia.matches);
     return () => phoneMedia.removeEventListener('change', updatePhoneSize);
   }, []);
 
@@ -35,11 +37,14 @@ const Home = () => {
     () => heroImages.filter((image) => isPhoneSize ? Boolean(image.mobileUrl) : Boolean(image.url)),
     [heroImages, isPhoneSize]
   );
+  const currentHeroIndex = visibleHeroImages.length
+    ? activeHeroIndex % visibleHeroImages.length
+    : 0;
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/products`);
+        const res = await fetch(`${API_BASE_URL}/api/products?limit=4`);
         if (!res.ok) throw new Error(`Could not load products (${res.status})`);
         const data = await res.json();
         setProducts(Array.isArray(data) ? data : []);
@@ -78,10 +83,6 @@ const Home = () => {
     return () => window.clearInterval(intervalId);
   }, [visibleHeroImages.length]);
 
-  useEffect(() => {
-    setActiveHeroIndex(0);
-  }, [isPhoneSize]);
-
   const handleTouchStart = (event) => {
     touchStart.current = {
       x: event.changedTouches[0].clientX,
@@ -108,6 +109,40 @@ const Home = () => {
     touchStart.current = null;
   };
 
+  const openMostLovedProduct = async (product, index) => {
+    setOpeningMostLovedIndex(index);
+    setMostLovedError('');
+
+    try {
+      const searchParams = new URLSearchParams({
+        name: product.name,
+        limit: '10'
+      });
+      if (/paithani|saree/i.test(product.name)) {
+        searchParams.set('category', 'saree');
+      }
+
+      const response = await fetch(`${API_BASE_URL}/api/products?${searchParams}`);
+      if (!response.ok) throw new Error(`Could not find product (${response.status})`);
+      const matches = await response.json();
+      const normalizedName = product.name.trim().toLowerCase();
+      const matchingProduct = matches.find(
+        (match) => match.name.trim().toLowerCase() === normalizedName
+      ) || matches[0];
+
+      if (!matchingProduct?._id) {
+        throw new Error(`Could not find "${product.name}" in the product catalog.`);
+      }
+
+      navigate(`/products/${matchingProduct._id}`);
+    } catch (error) {
+      console.error('Could not open Most Loved product:', error);
+      setMostLovedError(error.message);
+    } finally {
+      setOpeningMostLovedIndex(null);
+    }
+  };
+
   return (
     <div className="home-container">
       <header className="hero-intro">
@@ -126,7 +161,7 @@ const Home = () => {
               {visibleHeroImages.map((image, index) => (
                 <picture
                   key={`${image.url}-${image.mobileUrl}-${index}`}
-                  className={`hero-slide-image${index === activeHeroIndex ? ' is-active' : ''}`}
+                  className={`hero-slide-image${index === currentHeroIndex ? ' is-active' : ''}`}
                 >
                   {image.mobileUrl && (
                     <source media="(max-width: 700px)" srcSet={image.mobileUrl} />
@@ -142,8 +177,8 @@ const Home = () => {
             </div>
             <div className="hero-banner-overlay" />
             <div className="hero-banner-content">
-              {visibleHeroImages[activeHeroIndex]?.title && (
-                <h2 className="hero-banner-title">{visibleHeroImages[activeHeroIndex].title}</h2>
+              {visibleHeroImages[currentHeroIndex]?.title && (
+                <h2 className="hero-banner-title">{visibleHeroImages[currentHeroIndex].title}</h2>
               )}
             </div>
             {visibleHeroImages.length > 1 && (
@@ -152,10 +187,10 @@ const Home = () => {
                   <button
                     key={`${image.url}-${image.mobileUrl}-${index}`}
                     type="button"
-                    className={`hero-slide-dot${index === activeHeroIndex ? ' is-active' : ''}`}
+                    className={`hero-slide-dot${index === currentHeroIndex ? ' is-active' : ''}`}
                     onClick={() => setActiveHeroIndex(index)}
                     aria-label={`Show banner ${index + 1}`}
-                    aria-current={index === activeHeroIndex ? 'true' : undefined}
+                    aria-current={index === currentHeroIndex ? 'true' : undefined}
                   />
                 ))}
               </div>
@@ -172,13 +207,24 @@ const Home = () => {
             {mostLovedProducts.filter((product) => product.imageUrl).map((product, index) => {
               const rating = Number(product.rating) || 0;
               return (
-                <article className="most-loved-card" key={`${product.imageUrl}-${index}`}>
-                  <img
-                    className="most-loved-image"
-                    src={product.imageUrl}
-                    alt={product.name || `Most loved product ${index + 1}`}
-                    loading="lazy"
-                  />
+                <button
+                  className="most-loved-card"
+                  key={`${product.imageUrl}-${index}`}
+                  type="button"
+                  onClick={() => openMostLovedProduct(product, index)}
+                  disabled={openingMostLovedIndex !== null}
+                  aria-label={`Open ${product.name || `Most loved product ${index + 1}`}`}
+                  aria-busy={openingMostLovedIndex === index}
+                >
+                  <div className="most-loved-image-frame">
+                    <img
+                      className={`most-loved-image${index === 1 ? ' is-second' : ''}`}
+                      src={product.imageUrl}
+                      alt={product.name || `Most loved product ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
                   <div className="most-loved-details">
                     {product.name && <h3 className="most-loved-name">{product.name}</h3>}
                     <p className="most-loved-description">{product.description}</p>
@@ -200,10 +246,11 @@ const Home = () => {
                       ₹{Number(product.mrp || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </p>
                   </div>
-                </article>
+                </button>
               );
             })}
           </div>
+          {mostLovedError && <p className="most-loved-error" role="alert">{mostLovedError}</p>}
         </section>
       )}
       <section className="shop-category-section" aria-labelledby="shop-category-title">

@@ -188,17 +188,59 @@
 }
 
 .most-loved-card {
+  display: block;
+  width: 100%;
+  padding: 0;
   overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
+  background: #18181b;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.most-loved-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.most-loved-card:focus-visible {
+  outline: 3px solid #f97316;
+  outline-offset: 3px;
+}
+
+.most-loved-card:disabled {
+  cursor: wait;
+}
+
+.most-loved-error {
+  margin-top: 16px;
+  color: #ef4444;
+}
+
+.most-loved-image-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
   background: #18181b;
 }
 
 .most-loved-image {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  aspect-ratio: 26 / 25;
+  height: 100%;
   object-fit: cover;
+}
+
+.most-loved-image.is-second {
+  transform: scale(1.08);
+  transform-origin: center bottom;
 }
 
 .most-loved-details {
@@ -516,8 +558,7 @@
 .detail-image {
   width: 100%;
   height: 100%;
-  padding: 8px;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .detail-gallery-arrow {
@@ -565,7 +606,7 @@
   flex: 0 0 76px;
   width: 76px;
   aspect-ratio: 1;
-  padding: 3px;
+  padding: 0;
   overflow: hidden;
   background: #f4f4f5;
   border: 2px solid transparent;
@@ -581,7 +622,7 @@
 .detail-thumbnail img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .detail-info {
