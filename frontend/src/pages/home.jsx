@@ -5,10 +5,27 @@ import { ProductGridSkeleton } from '../components/Skeletons';
 import { API_BASE_URL } from '../config';
 
 const Home = () => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [heroImages, setHeroImages] = useState([]);
-  const [mostLovedProducts, setMostLovedProducts] = useState([]);
+  const readHomeCache = (key) => {
+    try {
+      const cached = sessionStorage.getItem(key);
+      if (!cached) return null;
+      const parsed = JSON.parse(cached);
+      if (!parsed.expiresAt || parsed.expiresAt < Date.now()) {
+        sessionStorage.removeItem(key);
+        return null;
+      }
+      return parsed.value;
+    } catch {
+      return null;
+    }
+  };
+
+  const [initialCachedProducts] = useState(() => readHomeCache('werevalut-featured-products'));
+  const [initialCachedDesign] = useState(() => readHomeCache('werevalut-home-design'));
+  const [products, setProducts] = useState(initialCachedProducts || []);
+  const [loading, setLoading] = useState(!initialCachedProducts);
+  const [heroImages, setHeroImages] = useState(initialCachedDesign?.heroImages || []);
+  const [mostLovedProducts, setMostLovedProducts] = useState(initialCachedDesign?.mostLovedProducts || []);
   const [openingMostLovedIndex, setOpeningMostLovedIndex] = useState(null);
   const [mostLovedError, setMostLovedError] = useState('');
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
@@ -42,12 +59,39 @@ const Home = () => {
     : 0;
 
   useEffect(() => {
+    const writeHomeCache = (key, value, ttlMs) => {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({
+          expiresAt: Date.now() + ttlMs,
+          value
+        }));
+      } catch {
+        // Home content should still work when storage is unavailable.
+      }
+    };
+
+    const fetchJson = async (url, timeoutMs = 2800) => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          signal: controller.signal,
+          cache: 'default',
+          headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        return await res.json();
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    };
+
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/products?limit=4`);
-        if (!res.ok) throw new Error(`Could not load products (${res.status})`);
-        const data = await res.json();
-        setProducts(Array.isArray(data) ? data : []);
+        const data = await fetchJson(`${API_BASE_URL}/api/products?limit=4`);
+        const nextProducts = Array.isArray(data) ? data : [];
+        setProducts(nextProducts);
+        writeHomeCache('werevalut-featured-products', nextProducts, 2 * 60 * 1000);
       } catch (error) {
         console.error('Could not load featured products:', error);
       } finally {
@@ -58,14 +102,15 @@ const Home = () => {
 
     const fetchWebsiteDesign = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/website-design`);
-        if (!res.ok) throw new Error('Could not load website design');
-        const data = await res.json();
-        setHeroImages(
-          (data.heroImages || data.heroVideos || [])
-            .slice(0, 3)
-        );
-        setMostLovedProducts((data.mostLovedProducts || []).slice(0, 3));
+        const data = await fetchJson(`${API_BASE_URL}/api/website-design`);
+        const nextHeroImages = (data.heroImages || data.heroVideos || []).slice(0, 3);
+        const nextMostLovedProducts = (data.mostLovedProducts || []).slice(0, 3);
+        setHeroImages(nextHeroImages);
+        setMostLovedProducts(nextMostLovedProducts);
+        writeHomeCache('werevalut-home-design', {
+          heroImages: nextHeroImages,
+          mostLovedProducts: nextMostLovedProducts
+        }, 5 * 60 * 1000);
       } catch (error) {
         console.error('Could not load hero images:', error);
       }

@@ -459,6 +459,12 @@
   position: relative;
 }
 
+@media (min-width: 761px) {
+  .product-grid {
+    padding-inline: clamp(16px, 2vw, 32px);
+  }
+}
+
 .product-card:hover {
   transform: translateY(-8px);
   box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(249, 115, 22, 0.3);

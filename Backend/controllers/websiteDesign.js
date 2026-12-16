@@ -1,6 +1,11 @@
 const cloudinary = require('../config/cloudinary');
 const WebsiteDesign = require('../models/websiteDesign');
 
+const websiteDesignCache = {
+  value: null,
+  expiresAt: 0
+};
+
 const toHeroImage = (image) => ({
   url: image?.url || '',
   publicId: image?.publicId || '',
@@ -29,8 +34,12 @@ const parseRemoveIndexes = (value) => new Set(
 
 const getWebsiteDesign = async (req, res) => {
   try {
-    const design = await WebsiteDesign.findOne({});
-    res.json({
+    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    if (websiteDesignCache.expiresAt > Date.now()) {
+      return res.json(websiteDesignCache.value);
+    }
+    const design = await WebsiteDesign.findOne({}).lean();
+    const value = {
       heroImages: (design?.heroImages?.length ? design.heroImages : design?.heroVideos)?.map((image) => ({
         url: image.url,
         publicId: image.publicId,
@@ -39,7 +48,10 @@ const getWebsiteDesign = async (req, res) => {
         title: image.title || ''
       })) || [],
       mostLovedProducts: design?.mostLovedProducts?.map(toMostLovedProduct) || []
-    });
+    };
+    websiteDesignCache.value = value;
+    websiteDesignCache.expiresAt = Date.now() + 60 * 1000;
+    res.json(value);
   } catch (error) {
     res.status(500).json({ message: 'Could not load website design.', error: error.message });
   }

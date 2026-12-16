@@ -4,6 +4,11 @@ const XLSX = require('@e965/xlsx');
 const path = require('path');
 const fs = require('fs');
 
+const featuredProductsCache = {
+    value: null,
+    expiresAt: 0
+};
+
 const categoryNames = new Map([
     ['shirt', 'Shirts'],
     ['shirts', 'Shirts'],
@@ -274,6 +279,16 @@ const importProductsFromSpreadsheet = async (req, res) => {
 
 const getProducts = async (req, res) => {
     try {
+        const isFeaturedRequest = (
+            req.query.limit &&
+            !req.query.name &&
+            !req.query.category
+        );
+        if (isFeaturedRequest) {
+            res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+        } else {
+            res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
+        }
         const filter = {};
         const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
         const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
@@ -286,8 +301,12 @@ const getProducts = async (req, res) => {
             filter.category = new RegExp(escapedCategory, 'i');
         }
 
-        const productsQuery = Product.find(filter);
         const limit = Number.parseInt(req.query.limit, 10);
+        if (isFeaturedRequest && featuredProductsCache.expiresAt > Date.now()) {
+            return res.json(featuredProductsCache.value);
+        }
+
+        const productsQuery = Product.find(filter);
         if (Number.isInteger(limit) && limit > 0) {
             productsQuery
                 .select('name price category imageUrl')
@@ -295,6 +314,10 @@ const getProducts = async (req, res) => {
                 .lean();
         }
         const products = await productsQuery;
+        if (isFeaturedRequest) {
+            featuredProductsCache.value = products;
+            featuredProductsCache.expiresAt = Date.now() + 60 * 1000;
+        }
         res.json(products);
     } catch (error) {
         console.error('Failed to fetch products:', error);
