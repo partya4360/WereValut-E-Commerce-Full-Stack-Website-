@@ -20,7 +20,7 @@ const Home = () => {
     }
   };
 
-  const [initialCachedProducts] = useState(() => readHomeCache('werevalut-featured-products'));
+  const [initialCachedProducts] = useState(() => readHomeCache('werevalut-featured-products-v2'));
   const [initialCachedDesign] = useState(() => readHomeCache('werevalut-home-design'));
   const [products, setProducts] = useState(initialCachedProducts || []);
   const [loading, setLoading] = useState(!initialCachedProducts);
@@ -91,7 +91,7 @@ const Home = () => {
         const data = await fetchJson(`${API_BASE_URL}/api/products?limit=4`);
         const nextProducts = Array.isArray(data) ? data : [];
         setProducts(nextProducts);
-        writeHomeCache('werevalut-featured-products', nextProducts, 2 * 60 * 1000);
+        writeHomeCache('werevalut-featured-products-v2', nextProducts, 2 * 60 * 1000);
       } catch (error) {
         console.error('Could not load featured products:', error);
       } finally {

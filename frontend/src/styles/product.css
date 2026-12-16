@@ -501,6 +501,35 @@
   text-overflow: ellipsis;
 }
 
+.product-rating {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: #a1a1aa;
+  font-size: 0.82rem;
+}
+
+.product-rating-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: #52525b;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.product-rating-stars .is-filled {
+  color: #fbbf24;
+}
+
+.product-rating-stars .is-half-filled {
+  background: linear-gradient(90deg, #fbbf24 50%, #52525b 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .price {
   font-size: 22px;
   font-weight: 700;

@@ -309,7 +309,7 @@ const getProducts = async (req, res) => {
         const productsQuery = Product.find(filter);
         if (Number.isInteger(limit) && limit > 0) {
             productsQuery
-                .select('name price category imageUrl')
+                .select('name price category imageUrl rating numReviews')
                 .limit(Math.min(limit, 100))
                 .lean();
         }

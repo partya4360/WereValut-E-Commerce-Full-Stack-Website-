@@ -288,6 +288,22 @@ html[data-theme="light"] .app-content .most-loved-stars .is-filled {
   color: #fbbf24 !important;
 }
 
+html[data-theme="light"] .app-content .product-rating,
+html[data-theme="light"] .app-content .product-rating-value {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .app-content .product-rating-stars .is-filled {
+  color: #fbbf24 !important;
+}
+
+html[data-theme="light"] .app-content .product-rating-stars .is-half-filled {
+  background: linear-gradient(90deg, #fbbf24 50%, #cbd5e1 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
 html[data-theme="light"] footer {
   color: #475569;
   background: #fff !important;

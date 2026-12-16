@@ -10,77 +10,113 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character
   "'": '&#39;'
 })[character]);
 
-const renderOrderProducts = (items) => items.map(({ product, quantity }) => {
+const formatOrderAmount = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+})}`;
+
+const renderOrderProducts = (items) => items.map(({ product, quantity, price }) => {
   if (!product) {
     return '';
   }
 
-  const images = [
-    product.imageUrl,
-    ...(product.galleryImages || []).map((image) => image.url)
-  ].filter(Boolean);
-  const photos = images.map((url, index) => `
-    <img
-      src="${escapeHtml(url)}"
-      alt="${escapeHtml(product.name)}${index ? ` - photo ${index}` : ''}"
-      style="display:inline-block;max-width:180px;width:100%;height:auto;margin:4px;border-radius:6px;"
-    />
-  `).join('');
+  const image = [product.imageUrl, ...(product.galleryImages || []).map((galleryImage) => galleryImage.url)]
+    .find((url) => {
+      try {
+        return new URL(url).protocol === 'https:';
+      } catch {
+        return false;
+      }
+    });
+  const productPhoto = image
+    ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" width="120" style="display:block;width:120px;height:auto;border-radius:6px;" />`
+    : '';
+  const unitPrice = Number(price || 0);
 
   return `
-    <div style="margin:16px 0;">
-      <h4>${escapeHtml(product.name)} &times; ${escapeHtml(quantity)}</h4>
-      <div>${photos}</div>
-    </div>
+    <tr>
+      <td style="padding:12px;border-bottom:1px solid #e5e7eb;">${productPhoto}</td>
+      <td style="padding:12px;border-bottom:1px solid #e5e7eb;">${escapeHtml(product.name)}</td>
+      <td style="padding:12px;border-bottom:1px solid #e5e7eb;text-align:center;">${escapeHtml(quantity)}</td>
+      <td style="padding:12px;border-bottom:1px solid #e5e7eb;text-align:right;">${formatOrderAmount(unitPrice)}</td>
+      <td style="padding:12px;border-bottom:1px solid #e5e7eb;text-align:right;">${formatOrderAmount(unitPrice * Number(quantity || 0))}</td>
+    </tr>
   `;
 }).join('');
+
+const renderShippingAddress = (address) => [
+  address.fullName,
+  address.street,
+  address.city,
+  address.postalcode,
+  address.country
+].filter(Boolean).map(escapeHtml).join(', ');
+
+const renderOrderConfirmation = (order, customerName) => `
+  <div style="font-family:Arial,sans-serif;color:#18181b;line-height:1.5;">
+    <h2>Order confirmed</h2>
+    <p>Dear ${escapeHtml(customerName)}, thank you for shopping with WearValut. Your order was placed successfully.</p>
+    <p>
+      <b>Order ID:</b> ${escapeHtml(order._id)}<br />
+      <b>Total:</b> ${formatOrderAmount(order.totalAmount)}<br />
+      <b>Shipping address:</b> ${renderShippingAddress(order.address)}
+    </p>
+    <h3>Order items</h3>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="padding:12px;text-align:left;">Photo</th>
+          <th style="padding:12px;text-align:left;">Product</th>
+          <th style="padding:12px;text-align:center;">Qty</th>
+          <th style="padding:12px;text-align:right;">Price</th>
+          <th style="padding:12px;text-align:right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>${renderOrderProducts(order.items)}</tbody>
+    </table>
+    <p>We will notify you when your order is shipped.</p>
+    <p>Best regards,<br /><b>WearValut Team</b></p>
+  </div>
+`;
 
 const createOrder = async (req, res) => {
   try {
     const { items, totalAmount, address, paymentId } = req.body;
-    if (!items.length === 0 || !totalAmount || !address) {
+    if (
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      !Number.isFinite(Number(totalAmount)) ||
+      Number(totalAmount) <= 0 ||
+      !address ||
+      !paymentId
+    ) {
       return res.status(400).json({ message: 'invalid order data' });
-    } else {
-      const order = new Order({
-        user: req.user._id,
-        items,
-        totalAmount,
-        address,
-        paymentId
-      });
-
-      await order.save();
-      await order.populate('items.product', 'name imageUrl galleryImages');
-
-      // Email Content
-      const message = `
-        <h3>Dear ${req.user.name || 'Customer'},</h3>
-        <p>Thank you for your order! Your order has been successfully created with the following details:</p>
-        <ul>
-          <li><b>Order ID:</b> ${order._id}</li>
-          <li><b>Total Amount:</b> ₹${totalAmount}</li>
-          <li><b>Shipping Address:</b> ${address.street || ''}, ${address.city || ''}, ${address.postalcode || ''}</li>
-        </ul>
-        ${renderOrderProducts(order.items)}
-        <p>We will notify you once your order is shipped.</p>
-        <br/>
-        <p>Best Regards,<br/><b>WearValut Team</b></p>
-      `;
-
-      let emailSent = false;
-      try {
-        await sendEmail({
-          email: req.user.email,
-          subject: 'Order Created Successfully - WearValut',
-          message: message
-        });
-        emailSent = true;
-      } catch (emailError) {
-        console.error(`Failed to send order confirmation to ${req.user.email}:`, emailError.message);
-      }
-
-      res.status(201).json({ message: 'Order created successfully.', emailSent });
     }
+
+    const order = new Order({
+      user: req.user._id,
+      items,
+      totalAmount,
+      address,
+      paymentId
+    });
+
+    await order.save();
+    await order.populate('items.product', 'name imageUrl galleryImages');
+
+    let emailSent = false;
+    try {
+      await sendEmail({
+        email: req.user.email,
+        subject: 'Order Created Successfully - WearValut',
+        message: renderOrderConfirmation(order, req.user.name || 'Customer')
+      });
+      emailSent = true;
+    } catch (emailError) {
+      console.error(`Failed to send order confirmation to ${req.user.email}:`, emailError.message);
+    }
+
+    res.status(201).json({ message: 'Order created successfully.', emailSent });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: 'error creating order', error });
