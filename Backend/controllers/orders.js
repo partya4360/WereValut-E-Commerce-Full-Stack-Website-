@@ -164,8 +164,7 @@ const updateOrderStatus = async (req, res) => {
         if (!order) {
           return res.status(404).json({ message: 'Order not found' });
         }
-        const shouldSendStatusEmail = ['shipped', 'delivered'].includes(normalizedStatus)
-            && order.status !== normalizedStatus;
+        const shouldSendStatusEmail = order.status !== normalizedStatus;
         order.status = normalizedStatus;
         await order.save();
 
@@ -183,13 +182,14 @@ const updateOrderStatus = async (req, res) => {
               .map(item => item.product?.name || 'Product')
               .join(', ');
           const isDelivered = normalizedStatus === 'delivered';
-          const productPhotos = isDelivered ? '' : renderOrderProducts(order.items);
+          const statusLabel = normalizedStatus.charAt(0).toUpperCase() + normalizedStatus.slice(1);
+          const productPhotos = renderOrderProducts(order.items);
           const message = `
             <h3>Dear ${escapeHtml(customerName)},</h3>
-            <p>Your order has been ${isDelivered ? 'delivered' : 'shipped'}.</p>
+            <p>Your order status is now <b>${escapeHtml(statusLabel)}</b>.</p>
             <ul>
               <li><b>Order ID:</b> ${escapeHtml(order._id)}</li>
-              <li><b>Total Amount:</b> ₹${Number(order.totalAmount).toFixed(2)}</li>
+              <li><b>Total Amount:</b> ${formatOrderAmount(order.totalAmount)}</li>
               <li><b>Shipping Address:</b> ${escapeHtml(shippingAddress || 'Not provided')}</li>
               <li><b>Products:</b> ${escapeHtml(productNames || 'Not available')}</li>
             </ul>
@@ -208,9 +208,7 @@ const updateOrderStatus = async (req, res) => {
               : [];
             await sendEmail({
               email: order.user?.email,
-              subject: isDelivered
-                  ? 'Your WearValut Order Has Been Delivered'
-                  : 'Your WearValut Order Has Shipped',
+              subject: `Your WearValut Order Status: ${statusLabel}`,
               message,
               attachments
             });

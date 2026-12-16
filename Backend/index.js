@@ -12,7 +12,7 @@ const payments = require('./routes/payment');
 const analytics = require('./routes/analyatics');
 const websiteDesignRoutes = require('./routes/websiteDesign');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 const frontendOrigins = (process.env.FRONTEND_URL || '')
