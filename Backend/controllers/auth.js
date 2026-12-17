@@ -23,33 +23,51 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, salt);
 
 
-        const user = User.create({ name, email, password: hashedPassword });
+        const user = await User.create({ name, email, password: hashedPassword });
         if (user) {
-            const otp = Math.floor(100000 + Math.random() * 900000).toString();
+            const safeName = String(name).replace(/[&<>"']/g, (character) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[character]));
             const message = `
-            Welcome to WereValut, ${name}! Thank  You for registering with us.
-            We are excited to have you as part of our community.
-            To complete your registration , 
-            Your OTP for WereValut Registration ${otp} `;
+            <div style="font-family:Arial,sans-serif;color:#18181b;line-height:1.6;">
+                <h2 style="color:#f97316;">Welcome to WearValut, ${safeName}!</h2>
+                <p>Your account has been created successfully.</p>
+                <p>You can now explore our ethnic wear collections, manage your cart, place orders, and track order updates.</p>
+                <p>Thank you for joining WearValut.</p>
+                <p><b>WearValut Team</b></p>
+            </div>
+            `;
 
-            await sendEmail({
-                email,
-                subject: 'Welcome to WereValut - Your OTP for Registration',
-                message
-            });
+            let emailSent = false;
+            try {
+                await sendEmail({
+                    email,
+                    subject: 'Welcome to WearValut',
+                    message
+                });
+                emailSent = true;
+            } catch (emailError) {
+                console.error(`Failed to send welcome email to ${email}:`, emailError.message);
+            }
 
 
             res.status(201).json({
                 _id: user.id,
                 email: user.email,
                 role: user.role,
+                emailSent,
                 token: generateToken(user._id)
             });
         } else {
             res.status(400).json({ message: 'Invalid user data' });
         }
     } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
+        console.error('Registration failed:', error);
+        res.status(500).json({ message: 'Could not register user. Please try again.' });
     }
 };
 

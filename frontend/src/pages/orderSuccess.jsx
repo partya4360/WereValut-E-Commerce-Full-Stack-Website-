@@ -26,7 +26,8 @@ const OrderSuccess = () => {
         </p>
       ) : state?.emailSent === false ? (
         <p style={{ color: '#f97316', marginBottom: '24px' }}>
-          Your order was placed, but we could not send the confirmation email. Please contact support.
+          Your order was placed, but the confirmation email could not be sent
+          {state.emailError ? `: ${state.emailError}` : '.'}
         </p>
       ) : null}
       <Link to="/shop" className="btn">Continue Shopping</Link>

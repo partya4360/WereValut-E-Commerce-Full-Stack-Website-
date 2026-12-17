@@ -105,18 +105,29 @@ const createOrder = async (req, res) => {
     await order.populate('items.product', 'name imageUrl galleryImages');
 
     let emailSent = false;
-    try {
-      await sendEmail({
-        email: req.user.email,
-        subject: 'Order Created Successfully - WearValut',
-        message: renderOrderConfirmation(order, req.user.name || 'Customer')
-      });
-      emailSent = true;
-    } catch (emailError) {
-      console.error(`Failed to send order confirmation to ${req.user.email}:`, emailError.message);
+    let emailErrorMessage = '';
+    if (!req.user.email) {
+      emailErrorMessage = 'Customer email address is missing.';
+      console.error(`Cannot send order confirmation for order ${order._id}: customer email is missing.`);
+    } else {
+      try {
+        await sendEmail({
+          email: req.user.email,
+          subject: 'Order Created Successfully - WearValut',
+          message: renderOrderConfirmation(order, req.user.name || 'Customer')
+        });
+        emailSent = true;
+      } catch (emailError) {
+        emailErrorMessage = emailError.message;
+        console.error(`Failed to send order confirmation to ${req.user.email}:`, emailError.message);
+      }
     }
 
-    res.status(201).json({ message: 'Order created successfully.', emailSent });
+    res.status(201).json({
+      message: 'Order created successfully.',
+      emailSent,
+      emailError: emailSent ? null : emailErrorMessage
+    });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: 'error creating order', error });
@@ -170,6 +181,16 @@ const updateOrderStatus = async (req, res) => {
 
         let emailSent = null;
         if (shouldSendStatusEmail) {
+          if (!order.user?.email) {
+            console.error(`Cannot send status notification for order ${order._id}: customer email is missing.`);
+            return res.json({
+              message: 'Order status updated.',
+              order,
+              emailSent: false,
+              emailError: 'Customer email address is missing.'
+            });
+          }
+
           const address = order.address || {};
           const shippingAddress = [
             address.street,
@@ -199,13 +220,18 @@ const updateOrderStatus = async (req, res) => {
           `;
 
           try {
-            const attachments = isDelivered
-              ? [{
+            let attachments = [];
+            if (isDelivered) {
+              try {
+                attachments = [{
                   filename: `WearValut-Invoice-${order._id}.pdf`,
                   content: await createInvoicePdf(order),
                   contentType: 'application/pdf'
-                }]
-              : [];
+                }];
+              } catch (invoiceError) {
+                console.error(`Could not create invoice attachment for order ${order._id}:`, invoiceError.message);
+              }
+            }
             await sendEmail({
               email: order.user?.email,
               subject: `Your WearValut Order Status: ${statusLabel}`,

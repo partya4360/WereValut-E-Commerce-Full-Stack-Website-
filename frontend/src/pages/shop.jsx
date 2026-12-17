@@ -14,6 +14,8 @@ const Shop = () => {
   const categoryLabels = {
     men: 'Mens',
     women: 'Womens',
+    wedding: 'Wedding Wear',
+    'ethnic wear': 'Ethnic Wear',
     shirt: 'Shirt',
     pants: 'Pants',
     kurti: 'Kurties',
@@ -49,7 +51,9 @@ const Shop = () => {
         ? productCategory.includes('men') && !productCategory.includes('women')
         : category === 'women'
           ? productCategory.includes('women')
-          : productCategory.includes(category)
+          : category === 'wedding'
+            ? productCategory.includes('ethnic wear') || productCategory.includes('saree')
+            : productCategory.includes(category)
     );
     return matchesSearch && matchesCategory;
   });

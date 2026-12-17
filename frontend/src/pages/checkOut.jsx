@@ -74,7 +74,11 @@ const Checkout = () => {
 
       dispatch(clearCart());
       navigate('/ordersuccess', {
-        state: { emailSent: data.emailSent, email: user.email }
+        state: {
+          emailSent: data.emailSent,
+          email: data.emailSent ? user.email : '',
+          emailError: data.emailError
+        }
       });
     } catch (error) {
       console.error('Order submission failed:', error);

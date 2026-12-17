@@ -990,16 +990,26 @@
 }
 
 .shop-occasion-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 20px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+.shop-occasion-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .shop-occasion-card {
-  min-width: 0;
+  flex: 0 0 calc((100% - 40px) / 3);
+  min-width: 280px;
   overflow: hidden;
   border: 1px solid #303033;
   border-radius: 12px;
+  scroll-snap-align: start;
 }
 
 .shop-occasion-image {
@@ -1088,6 +1098,152 @@
 
 .shop-occasion-explore:hover {
   background: #ea580c;
+}
+
+.heritage-section {
+  width: calc(100% - 48px);
+  max-width: 1320px;
+  margin: 48px auto;
+  padding: 28px 28px 18px;
+  text-align: center;
+  border: 1px solid #2b2b31;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.09), transparent 18%),
+    radial-gradient(circle at 0 100%, rgba(249, 115, 22, 0.06), transparent 18%),
+    #17171b;
+}
+
+.heritage-eyebrow {
+  display: inline-flex;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border: 1px solid rgba(249, 115, 22, 0.24);
+  border-radius: 999px;
+  color: #fb923c;
+  background: rgba(249, 115, 22, 0.08);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.heritage-section h2 {
+  margin: 0 0 8px;
+  color: #fafafa;
+  font-size: 2.4rem;
+}
+
+.heritage-section h2 span {
+  color: #f97316;
+}
+
+.heritage-subtitle {
+  margin: 0 auto 24px;
+  color: #a1a1aa;
+  font-size: 0.95rem;
+}
+
+.heritage-grid {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  text-align: left;
+}
+
+.heritage-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.heritage-card {
+  flex: 0 0 calc((100% - 40px) / 3);
+  min-width: 280px;
+  padding: 16px;
+  border: 1px solid #303033;
+  border-radius: 10px;
+  background: #1c1c20;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  scroll-snap-align: start;
+}
+
+.heritage-card h3 {
+  margin: 0 0 12px;
+  color: #f8fafc;
+  font-size: 1rem;
+}
+
+.heritage-photo {
+  display: block;
+  width: 100%;
+  height: 180px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.86) contrast(1.04);
+}
+
+.heritage-card > p {
+  min-height: 84px;
+  margin: 12px 0 10px;
+  color: #b8b8bd;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.heritage-badge {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: #fb923c;
+  background: rgba(249, 115, 22, 0.11);
+  font-size: 0.72rem;
+}
+
+.heritage-badge svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.heritage-trust {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 0;
+  padding: 10px 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  border: 1px solid #2e2e33;
+  border-radius: 999px;
+  color: #a1a1aa;
+  background: #161619;
+  font-size: 0.75rem;
+}
+
+.heritage-trust > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.heritage-trust svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #fb923c;
+  stroke-width: 1.7;
+}
+
+.heritage-trust .heritage-rating span {
+  color: #f97316;
+  letter-spacing: 1px;
 }
 
 .newsletter-section {
@@ -1194,6 +1350,7 @@
 @media (max-width: 760px) {
   .customer-reviews-section,
   .shop-occasion-section,
+  .heritage-section,
   .newsletter-section {
     width: calc(100% - 28px);
     margin: 36px auto;
@@ -1215,8 +1372,44 @@
   }
 
   .shop-occasion-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .shop-occasion-card {
+    flex-basis: calc((100% - 12px) / 2);
+    min-width: 220px;
+  }
+
+  .heritage-section {
+    padding: 22px 14px 14px;
+  }
+
+  .heritage-section h2 {
+    font-size: 2rem;
+  }
+
+  .heritage-grid {
+    gap: 12px;
+  }
+
+  .heritage-card {
+    flex-basis: 86%;
+    min-width: 0;
+  }
+
+  .heritage-card > p {
+    min-height: 0;
+  }
+
+  .heritage-photo {
+    height: 200px;
+  }
+
+  .heritage-trust {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 12px;
   }
 
   .shop-occasion-content {
@@ -1234,7 +1427,12 @@
 
 @media (max-width: 480px) {
   .shop-occasion-grid {
-    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .shop-occasion-card {
+    flex-basis: 86%;
+    min-width: 0;
   }
 
   .newsletter-form {

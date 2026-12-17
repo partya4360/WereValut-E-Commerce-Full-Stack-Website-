@@ -7,6 +7,7 @@ const AdminOrders = () => {
   const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [statusNotice, setStatusNotice] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -29,19 +30,38 @@ const AdminOrders = () => {
   }, [user]);
 
   const updateStatus = async (id, status) => {
-    const res = await fetch(`${API_BASE_URL}/api/orders/${id}/status`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
+    setStatusNotice('');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/orders/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Could not update order status.');
+      }
       setOrders(orders.map(order => order._id === id ? { ...order, status } : order));
+      if (data.emailSent === true) {
+        setStatusNotice('Status updated and email sent to the customer.');
+      } else if (data.emailSent === false) {
+        setStatusNotice(data.emailError || 'Status updated, but the customer email could not be sent.');
+      } else if (data.emailSent === null) {
+        setStatusNotice('Status updated. No email was needed for this status change.');
+      }
+    } catch (error) {
+      setStatusNotice(error.message || 'Could not update order status.');
     }
   };
 
   return (
     <div style={containerStyle}>
       <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Manage Orders</h2>
+      {statusNotice && (
+        <p style={{ margin: '0 0 16px', color: statusNotice.includes('could not') || statusNotice.includes('missing') ? '#f97316' : '#10b981' }}>
+          {statusNotice}
+        </p>
+      )}
       <div style={{ overflowX: 'auto' }}>
         <table style={tableStyle} aria-busy={loading}>
           <thead>

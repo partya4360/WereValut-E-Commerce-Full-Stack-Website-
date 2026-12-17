@@ -74,9 +74,30 @@ const customerReviews = [
 ];
 
 const shoppingOccasions = [
-  { title: 'Wedding Wear', image: '/wedding-wear.jpg' },
-  { title: 'Office Formals', image: '/office-formals.jpg' },
-  { title: 'Casual Everyday', image: '/casual-everyday.jpg' }
+  { title: 'Wedding Wear', image: '/wedding-wear.jpg', category: 'wedding' },
+  { title: 'Office Formals', image: '/office-formals.jpg', category: 'shirt' },
+  { title: 'Casual Everyday', image: '/casual-everyday.jpg', category: 't-shirt' }
+];
+
+const heritageHighlights = [
+  {
+    title: 'Authentic Weaves',
+    description: 'We partner directly with traditional weaver families across Paithani, Varanasi, and Kanchipuram to bring you genuine, certified handloom artistry.',
+    badge: '100% Authentic Handloom',
+    image: '/authentic-weaves.png'
+  },
+  {
+    title: 'Premium Quality',
+    description: 'Every saree, kurta, and shirt goes through rigorous thread-count, colorfastness, and weave testing to ensure mulberry silk and breathable cotton that last generations.',
+    badge: 'Tested & Certified Pure',
+    image: '/premium-quality.png'
+  },
+  {
+    title: 'Sustainably Crafted',
+    description: 'Empowering artisan communities with fair wages, sustainable practices, and ethical sourcing while keeping India\'s rich textile heritage vibrant and alive.',
+    badge: 'Ethical Sourcing & Fair Trade',
+    image: '/sustainably-crafted.png'
+  }
 ];
 
 const Home = () => {
@@ -537,13 +558,58 @@ const Home = () => {
                 )}
                 <div className="shop-occasion-content">
                   <h3>{occasion.title}</h3>
-                  <Link className="shop-occasion-explore" to="/shop">
+                  <Link
+                    className="shop-occasion-explore"
+                    to={`/shop?category=${encodeURIComponent(occasion.category)}`}
+                  >
                     Explore <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      </section>
+      <section className="heritage-section" aria-labelledby="heritage-title">
+        <span className="heritage-eyebrow">THE WEREVALUT HERITAGE</span>
+        <h2 id="heritage-title">Our Craft &amp; <span>Heritage</span></h2>
+        <p className="heritage-subtitle">
+          Preserving authentic Indian weaving traditions and delivering pure luxury to your doorstep.
+        </p>
+        <div className="heritage-grid">
+          {heritageHighlights.map((highlight) => (
+            <article className="heritage-card" key={highlight.title}>
+              <h3>{highlight.title}</h3>
+              <img
+                className="heritage-photo"
+                src={highlight.image}
+                alt={highlight.title}
+                loading="lazy"
+                decoding="async"
+              />
+              <p>{highlight.description}</p>
+              <span className="heritage-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8 12 2.5 2.5L16.5 8" />
+                </svg>
+                {highlight.badge}
+              </span>
+            </article>
+          ))}
+        </div>
+        <div className="heritage-trust" aria-label="Werevalut heritage statistics">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 2.9 8.4 7 10 4.1-1.6 7-5.2 7-10V6z" /><path d="m9 12 2 2 4-5" /></svg>
+            Trusted by 50,000+ Happy Customers Across India
+          </span>
+          <span className="heritage-rating" aria-label="4.8 average rating">
+            <span aria-hidden="true">★★★★★</span> 4.8 Average Rating
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M8.5 11.5 7 20l5-2 5 2-1.5-8.5" /></svg>
+            Certified Quality
+          </span>
         </div>
       </section>
       <section className="newsletter-section" aria-labelledby="newsletter-title">

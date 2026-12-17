@@ -391,6 +391,36 @@ html[data-theme="light"] .app-content .shop-occasion-explore span {
   color: #fff !important;
 }
 
+html[data-theme="light"] .app-content .heritage-section {
+  border-color: #e2e8f0;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.08), transparent 18%),
+    #fff;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .app-content .heritage-section h2 {
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b;
+}
+
+html[data-theme="light"] .app-content .heritage-subtitle,
+html[data-theme="light"] .app-content .heritage-card > p,
+html[data-theme="light"] .app-content .heritage-trust {
+  color: #64748b;
+}
+
+html[data-theme="light"] .app-content .heritage-card,
+html[data-theme="light"] .app-content .heritage-trust {
+  border-color: #e2e8f0;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .app-content .heritage-card h3 {
+  color: #1e293b;
+}
+
 html[data-theme="light"] .app-content .newsletter-section {
   color: #334155;
   background: #fff;

@@ -21,7 +21,9 @@ const Register = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        alert('Registration Successful! Please check your email for the Welcome OTP.');
+        alert(data.emailSent
+          ? 'Registration successful! Welcome email sent to your account.'
+          : 'Registration successful, but the welcome email could not be sent.');
         login(data);
         navigate('/');
       } else {
