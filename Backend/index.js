@@ -11,6 +11,7 @@ const orders = require('./routes/orders');
 const payments = require('./routes/payment');
 const analytics = require('./routes/analyatics');
 const websiteDesignRoutes = require('./routes/websiteDesign');
+const newsletterRoutes = require('./routes/newsletter');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 const app = express();
@@ -40,6 +41,7 @@ app.use('/api/payments', payments);
 app.use('/api/analytics', analytics);
 app.use('/api/analyatics', analytics);
 app.use('/api/website-design', websiteDesignRoutes);
+app.use('/api/newsletter', newsletterRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'API endpoint not found' });

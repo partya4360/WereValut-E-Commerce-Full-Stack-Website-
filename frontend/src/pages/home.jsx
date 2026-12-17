@@ -4,6 +4,81 @@ import ProductCard from '../components/Product';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import { API_BASE_URL } from '../config';
 
+const shoppingBenefits = [
+  {
+    title: 'Cash on Delivery',
+    description: 'Pay when your order arrives',
+    icon: (
+      <>
+        <rect x="3" y="6" width="18" height="13" rx="2" />
+        <path d="M3 10h18M7 15h3" />
+        <circle cx="17" cy="15" r="2" />
+      </>
+    )
+  },
+  {
+    title: '7-Day Easy Return',
+    description: 'No questions asked policy',
+    icon: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18M8 14h3M16 15a3 3 0 0 1-5 2" />
+        <path d="m11 17 0 3 3-1" />
+      </>
+    )
+  },
+  {
+    title: '100% Authentic Silk',
+    description: 'Certified pure silk weave',
+    icon: (
+      <>
+        <path d="m12 3 2.5 2 3.2-.2.8 3.1 2.5 2-1.4 2.9.4 3.2-3 1.2-1.7 2.7-3.1-1-3.1 1-1.7-2.7-3-1.2.4-3.2-1.4-2.9 2.5-2 .8-3.1L9.5 5z" />
+        <circle cx="12" cy="11.5" r="3.5" />
+        <path d="m10.5 11.5 1 1 2-2" />
+      </>
+    )
+  },
+  {
+    title: 'Secure UPI Payment',
+    description: 'Instant safe checkout & cards',
+    icon: (
+      <>
+        <path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z" />
+        <path d="M8 9h6M8 12h4M8 15h3" />
+        <rect x="15" y="13" width="6" height="7" rx="1.5" />
+        <path d="M16.5 13v-1a1.5 1.5 0 0 1 3 0v1" />
+      </>
+    )
+  }
+];
+
+const customerReviews = [
+  {
+    name: 'Priya Deshmukh',
+    product: 'Paithani Saree',
+    initials: 'PD',
+    text: 'The Paithani saree is absolutely stunning! The zari work is intricate and the mulberry silk feels so rich. Truly premium quality.'
+  },
+  {
+    name: 'Rohan Kulkarni',
+    product: 'Casual Shirt',
+    initials: 'RK',
+    text: 'Superb quality on the cotton shirts. Breathable, sharp tailoring, and fits perfectly. Will definitely buy more for everyday wear.'
+  },
+  {
+    name: 'Sneha Patil',
+    product: 'Banarasi Silk Saree',
+    initials: 'SP',
+    text: "Bought the Banarasi silk saree for a family wedding, and the compliments haven't stopped! Beautiful drape and vibrant colors."
+  }
+];
+
+const shoppingOccasions = [
+  { title: 'Wedding Wear', image: '/wedding-wear.jpg' },
+  { title: 'Office Formals', image: '/office-formals.jpg' },
+  { title: 'Casual Everyday', image: '/casual-everyday.jpg' }
+];
+
 const Home = () => {
   const readHomeCache = (key) => {
     try {
@@ -28,6 +103,9 @@ const Home = () => {
   const [mostLovedProducts, setMostLovedProducts] = useState(initialCachedDesign?.mostLovedProducts || []);
   const [openingMostLovedIndex, setOpeningMostLovedIndex] = useState(null);
   const [mostLovedError, setMostLovedError] = useState('');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState('idle');
+  const [newsletterMessage, setNewsletterMessage] = useState('');
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const navigate = useNavigate();
   const [isPhoneSize, setIsPhoneSize] = useState(() => window.matchMedia('(max-width: 700px)').matches);
@@ -57,6 +135,9 @@ const Home = () => {
   const currentHeroIndex = visibleHeroImages.length
     ? activeHeroIndex % visibleHeroImages.length
     : 0;
+  const activeHeroTitle = visibleHeroImages[currentHeroIndex]?.title || '';
+  const isFestiveHero = /festive|wedding|heritage/i.test(activeHeroTitle)
+    || (!/daily|casual|everyday/i.test(activeHeroTitle) && currentHeroIndex === 0);
 
   useEffect(() => {
     const writeHomeCache = (key, value, ttlMs) => {
@@ -154,6 +235,33 @@ const Home = () => {
     touchStart.current = null;
   };
 
+  const handleNewsletterSubmit = async (event) => {
+    event.preventDefault();
+    if (newsletterStatus === 'submitting') return;
+
+    setNewsletterStatus('submitting');
+    setNewsletterMessage('');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/newsletter/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || `Subscription failed (${response.status}).`);
+      }
+
+      setNewsletterEmail('');
+      setNewsletterStatus('success');
+      setNewsletterMessage(data.message);
+    } catch (error) {
+      console.error('Could not subscribe to newsletter:', error);
+      setNewsletterStatus('error');
+      setNewsletterMessage(error.message || 'Could not save your subscription. Please try again later.');
+    }
+  };
+
   const openMostLovedProduct = async (product, index) => {
     setOpeningMostLovedIndex(index);
     setMostLovedError('');
@@ -226,6 +334,11 @@ const Home = () => {
                 <h2 className="hero-banner-title">{visibleHeroImages[currentHeroIndex].title}</h2>
               )}
             </div>
+            <Link
+              className={`hero-cta ${isFestiveHero ? 'hero-cta--festive' : 'hero-cta--daily'}`}
+              aria-label={isFestiveHero ? 'Shop Now - Up to 40% Off' : 'Shop Now'}
+              to="/shop"
+            />
             {visibleHeroImages.length > 1 && (
               <div className="hero-slide-controls" aria-label="Choose banner image">
                 {visibleHeroImages.map((image, index) => (
@@ -358,6 +471,112 @@ const Home = () => {
           ))}
         </div>
       )}
+      <section className="shopping-benefits" aria-label="Shopping benefits">
+        {shoppingBenefits.map((benefit) => (
+          <article className="shopping-benefit-card" key={benefit.title}>
+            <svg
+              className="shopping-benefit-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {benefit.icon}
+            </svg>
+            <h3>{benefit.title}</h3>
+            <p>{benefit.description}</p>
+          </article>
+        ))}
+      </section>
+      <section className="customer-reviews-section" aria-labelledby="customer-reviews-title">
+        <h2 id="customer-reviews-title">
+          Customer <span>Reviews</span>
+        </h2>
+        <p className="customer-reviews-subtitle">What our customers say about us</p>
+        <div className="customer-reviews-grid">
+          {customerReviews.map((review) => (
+            <article className="customer-review-card" key={review.name}>
+              <div className="customer-review-name">
+                <h3>{review.name}</h3>
+                <svg viewBox="0 0 24 24" aria-label="Verified customer" role="img">
+                  <path d="M12 2.5 14.7 4l3.1-.1 1 3 2.5 1.9-.9 3.1.9 3.1-2.5 1.9-1 3-3.1-.1L12 21.5 9.3 20l-3.1.1-1-3-2.5-1.9.9-3.1-.9-3.1L5.2 7l1-3L9.3 4z" />
+                  <path d="m8.8 12.2 2.1 2.1 4.4-4.5" />
+                </svg>
+              </div>
+              <div className="customer-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+              <p className="customer-review-text">{review.text}</p>
+              <div className="customer-review-buyer">
+                <span className="customer-review-avatar" aria-hidden="true">{review.initials}</span>
+                <span><strong>Verified Buyer</strong><span aria-hidden="true"> · </span>{review.product}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="shop-occasion-section" aria-labelledby="shop-occasion-title">
+        <h2 id="shop-occasion-title">Shop by <span>Occasion</span></h2>
+        <div className="shop-occasion-grid">
+          {shoppingOccasions.map((occasion) => (
+            <div className="shop-occasion-card" key={occasion.title}>
+              <div className="shop-occasion-image">
+                {occasion.image ? (
+                  <img
+                    className="shop-occasion-photo"
+                    src={occasion.image}
+                    alt={occasion.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="shop-occasion-placeholder" aria-hidden="true">
+                    {occasion.title.charAt(0)}
+                  </span>
+                )}
+                <div className="shop-occasion-content">
+                  <h3>{occasion.title}</h3>
+                  <Link className="shop-occasion-explore" to="/shop">
+                    Explore <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="newsletter-section" aria-labelledby="newsletter-title">
+        <span className="newsletter-badge">SUBSCRIBE &amp; STAY UPDATED</span>
+        <h2 id="newsletter-title">Stay in the Loop</h2>
+        <p>Get the latest Indian ethnic wear collections, exclusive offers, and styling tips.</p>
+        <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            aria-label="Email address"
+            placeholder="Enter your email address"
+            maxLength="254"
+            required
+            disabled={newsletterStatus === 'submitting'}
+            value={newsletterEmail}
+            onChange={(event) => setNewsletterEmail(event.target.value)}
+          />
+          <button type="submit" disabled={newsletterStatus === 'submitting'}>
+            {newsletterStatus === 'submitting' ? 'Subscribing...' : 'Subscribe'}
+          </button>
+        </form>
+        {newsletterMessage && (
+          <p
+            className={`newsletter-message newsletter-message--${newsletterStatus}`}
+            role={newsletterStatus === 'error' ? 'alert' : 'status'}
+          >
+            {newsletterMessage}
+          </p>
+        )}
+        <p className="newsletter-consent">By subscribing, you agree to receive email updates from WereValut.</p>
+      </section>
     </div>
   );
 };
