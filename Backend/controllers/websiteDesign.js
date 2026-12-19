@@ -97,7 +97,7 @@ const updateWebsiteDesign = async (req, res) => {
 
       if (file) {
         const result = await cloudinary.uploader.upload(file.path, {
-          folder: 'werevalut/hero-images'
+          folder: 'wearvalut/hero-images'
         });
 
         if (images[index]?.publicId) {
@@ -115,7 +115,7 @@ const updateWebsiteDesign = async (req, res) => {
 
       if (mobileFile) {
         const result = await cloudinary.uploader.upload(mobileFile.path, {
-          folder: 'werevalut/hero-mobile-images'
+          folder: 'wearvalut/hero-mobile-images'
         });
         if (images[index]?.mobilePublicId) {
           await cloudinary.uploader.destroy(images[index].mobilePublicId);
@@ -138,7 +138,7 @@ const updateWebsiteDesign = async (req, res) => {
       const mostLovedImage = req.files?.[`mostLovedImage${index}`]?.[0];
       if (mostLovedImage) {
         const result = await cloudinary.uploader.upload(mostLovedImage.path, {
-          folder: 'werevalut/most-loved-products'
+          folder: 'wearvalut/most-loved-products'
         });
         if (mostLovedProducts[index].imagePublicId) {
           await cloudinary.uploader.destroy(mostLovedProducts[index].imagePublicId);
@@ -176,7 +176,7 @@ const updateWebsiteDesign = async (req, res) => {
       const featuredImage = req.files?.[`featuredImage${index}`]?.[0];
       if (featuredImage) {
         const result = await cloudinary.uploader.upload(featuredImage.path, {
-          folder: 'werevalut/featured-products'
+          folder: 'wearvalut/featured-products'
         });
         if (featuredProducts[index].imagePublicId) {
           await cloudinary.uploader.destroy(featuredProducts[index].imagePublicId);

@@ -36,7 +36,6 @@ const ProductDetail = () => {
   const photos = product
     ? [product.imageUrl, ...(product.galleryImages || []).map((photo) => photo.url)]
     : [];
-
   const showPreviousPhoto = () => {
     setSelectedPhotoIndex((currentIndex) => (currentIndex - 1 + photos.length) % photos.length);
   };

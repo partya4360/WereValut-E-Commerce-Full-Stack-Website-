@@ -28,8 +28,8 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-brand">
         <Link to="/">
-          <img className="navbar-brand-logo" src={shoppingBagLogo} alt="WereValut shopping bag logo" />
-          WereValut
+          <img className="navbar-brand-logo" src={shoppingBagLogo} alt="WearValut shopping bag logo" />
+          WearValut
         </Link>
       </div>
       <div className="navbar-mobile-controls">
@@ -114,6 +114,7 @@ const Navbar = () => {
               <li><Link to="/shop?category=saree">Sarees</Link></li>
               <li><Link to="/shop?category=kurti">Kurties</Link></li>
               <li><Link to="/shop?category=one%20piece">One Piece</Link></li>
+              <li><Link to="/shop?category=dupatta">Dupatta</Link></li>
             </ul>
           </li>
         </ul>

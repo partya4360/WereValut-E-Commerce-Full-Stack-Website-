@@ -13,8 +13,8 @@ const Footer = () => (
   <footer className="site-footer">
     <div className="site-footer-inner">
       <div className="site-footer-grid">
-        <section className="site-footer-brand" aria-label="WereValut">
-          <Link className="site-footer-logo" to="/">WereValut<span>.</span></Link>
+        <section className="site-footer-brand" aria-label="WearValut">
+          <Link className="site-footer-logo" to="/">WearValut<span>.</span></Link>
           <p>Premium Indian ethnic and modern wear. Discover timeless styles crafted for every occasion.</p>
         </section>
 
@@ -42,7 +42,7 @@ const Footer = () => (
           <h3>Customer Support</h3>
           <Link to="/profile">My Account</Link>
           <Link to="/return">Returns &amp; Refunds</Link>
-          <Link to="/about">About WereValut</Link>
+          <Link to="/about">About WearValut</Link>
         </nav>
 
         <nav className="site-footer-column" aria-label="Connect with us">
@@ -55,7 +55,7 @@ const Footer = () => (
       </div>
 
       <div className="site-footer-bottom">
-        <span>&copy; {new Date().getFullYear()} WereValut. All rights reserved.</span>
+        <span>&copy; {new Date().getFullYear()} WearValut. All rights reserved.</span>
         <span>Made for every occasion.</span>
       </div>
     </div>

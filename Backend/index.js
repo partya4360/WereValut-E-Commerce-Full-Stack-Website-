@@ -60,12 +60,12 @@ if (isProduction) {
     });
   } else {
     app.get('/', (req, res) => {
-      res.send('WereValut Backend is working...');
+      res.send('WearValut Backend is working...');
     });
   }
 } else {
   app.get('/', (req, res) => {
-    res.send('WereValut Backend is working...');
+    res.send('WearValut Backend is working...');
   });
 }
 

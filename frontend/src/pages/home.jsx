@@ -116,8 +116,8 @@ const Home = () => {
     }
   };
 
-  const [initialCachedProducts] = useState(() => readHomeCache('werevalut-featured-products-v2'));
-  const [initialCachedDesign] = useState(() => readHomeCache('werevalut-home-design'));
+  const [initialCachedProducts] = useState(() => readHomeCache('wearvalut-featured-products-v2'));
+  const [initialCachedDesign] = useState(() => readHomeCache('wearvalut-home-design'));
   const [products, setProducts] = useState(initialCachedProducts || []);
   const [loading, setLoading] = useState(!initialCachedProducts);
   const [heroImages, setHeroImages] = useState(initialCachedDesign?.heroImages || []);
@@ -204,8 +204,8 @@ const Home = () => {
         setHeroImages(nextHeroImages);
         setMostLovedProducts(nextMostLovedProducts);
         setProducts(nextFeaturedProducts);
-        writeHomeCache('werevalut-featured-products-v2', nextFeaturedProducts, 2 * 60 * 1000);
-        writeHomeCache('werevalut-home-design', {
+        writeHomeCache('wearvalut-featured-products-v2', nextFeaturedProducts, 2 * 60 * 1000);
+        writeHomeCache('wearvalut-home-design', {
           heroImages: nextHeroImages,
           mostLovedProducts: nextMostLovedProducts
         }, 5 * 60 * 1000);
@@ -318,7 +318,7 @@ const Home = () => {
   return (
     <div className="home-container">
       <header className="hero-intro">
-        <h1>Welcome to WereValut</h1>
+        <h1>Welcome to WearValut</h1>
         <p>Discover the best products at unbeatable prices.</p>
       </header>
       <section
@@ -569,7 +569,7 @@ const Home = () => {
         </div>
       </section>
       <section className="heritage-section" aria-labelledby="heritage-title">
-        <span className="heritage-eyebrow">THE WEREVALUT HERITAGE</span>
+        <span className="heritage-eyebrow">THE WEARVALUT HERITAGE</span>
         <h2 id="heritage-title">Our Craft &amp; <span>Heritage</span></h2>
         <p className="heritage-subtitle">
           Preserving authentic Indian weaving traditions and delivering pure luxury to your doorstep.
@@ -596,7 +596,7 @@ const Home = () => {
             </article>
           ))}
         </div>
-        <div className="heritage-trust" aria-label="Werevalut heritage statistics">
+        <div className="heritage-trust" aria-label="WearValut heritage statistics">
           <span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 2.9 8.4 7 10 4.1-1.6 7-5.2 7-10V6z" /><path d="m9 12 2 2 4-5" /></svg>
             Trusted by 50,000+ Happy Customers Across India
@@ -639,7 +639,7 @@ const Home = () => {
             {newsletterMessage}
           </p>
         )}
-        <p className="newsletter-consent">By subscribing, you agree to receive email updates from WereValut.</p>
+        <p className="newsletter-consent">By subscribing, you agree to receive email updates from WearValut.</p>
       </section>
     </div>
   );

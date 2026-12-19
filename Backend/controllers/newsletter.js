@@ -32,7 +32,7 @@ const subscribeNewsletter = async (req, res) => {
     } catch (emailError) {
       console.error(`Failed to send newsletter confirmation to ${email}:`, emailError.message);
     }
-    return res.status(201).json({ message: 'You are subscribed to WereValut updates.' });
+    return res.status(201).json({ message: 'You are subscribed to WearValut updates.' });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({ message: 'This email is already subscribed.' });
