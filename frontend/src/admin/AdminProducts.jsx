@@ -9,6 +9,7 @@ const AdminProducts = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [updatingFeaturedId, setUpdatingFeaturedId] = useState('');
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -39,6 +40,31 @@ const AdminProducts = () => {
     }
   };
 
+  const handleFeaturedToggle = async (product) => {
+    if (updatingFeaturedId) return;
+    setUpdatingFeaturedId(product._id);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/products/${product._id}/featured`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user.token}`
+        },
+        body: JSON.stringify({ isFeatured: !product.isFeatured })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Could not update featured status.');
+      setProducts((existing) => existing.map((item) =>
+        item._id === product._id ? { ...item, isFeatured: data.isFeatured } : item
+      ));
+    } catch (toggleError) {
+      console.error('Could not update featured status:', toggleError);
+      alert(toggleError.message);
+    } finally {
+      setUpdatingFeaturedId('');
+    }
+  };
+
   return (
     <div style={containerStyle}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -55,14 +81,15 @@ const AdminProducts = () => {
               <th style={thStyle}>PRICE</th>
               <th style={thStyle}>CATEGORY</th>
               <th style={thStyle}>STOCK</th>
+              <th style={thStyle}>FEATURED</th>
               <th style={thStyle}>ACTIONS</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <TableSkeletonRows columns={6} />
+              <TableSkeletonRows columns={7} />
             ) : error ? (
-              <tr><td colSpan="6" role="alert">{error}</td></tr>
+              <tr><td colSpan="7" role="alert">{error}</td></tr>
             ) : products.map(product => (
               <tr key={product._id} style={rowStyle}>
                 <td style={tdStyle}>{product._id.substring(0, 8)}...</td>
@@ -70,6 +97,17 @@ const AdminProducts = () => {
                 <td style={tdStyle}>₹{product.price.toFixed(2)}</td>
                 <td style={tdStyle}>{product.category}</td>
                 <td style={tdStyle}>{product.stock}</td>
+                <td style={tdStyle}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(product.isFeatured)}
+                      disabled={updatingFeaturedId === product._id}
+                      onChange={() => handleFeaturedToggle(product)}
+                    />
+                    {product.isFeatured ? 'Featured' : 'Not Featured'}
+                  </label>
+                </td>
                 <td style={tdStyle}>
                   <Link to={`/admin/edit-product/${product._id}`} style={editBtn}>Edit</Link>
                   <button onClick={() => handleDelete(product._id)} style={deleteBtn}>Delete</button>

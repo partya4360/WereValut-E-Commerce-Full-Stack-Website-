@@ -20,7 +20,7 @@ const AddProduct = () => {
   const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
-    name: '', description: '', price: '', category: '', stock: ''
+    name: '', description: '', price: '', category: '', stock: '', isFeatured: false
   });
   const [image, setImage] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
@@ -48,6 +48,7 @@ const AddProduct = () => {
     data.append('price', formData.price);
     data.append('category', formData.category);
     data.append('stock', formData.stock);
+    data.append('isFeatured', String(formData.isFeatured));
     data.append('image', image);
     galleryImages.forEach((galleryImage) => data.append('galleryImages', galleryImage));
 
@@ -223,6 +224,15 @@ const AddProduct = () => {
                 onChange={(e) => setFormData({...formData, stock: e.target.value})}
                 style={inputStyle}
               />
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#fafafa' }}>
+                <input
+                  type="checkbox"
+                  checked={formData.isFeatured}
+                  onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                />
+                Add this product to Featured Products
+              </label>
 
               <div className="admin-photo-section">
                 <label htmlFor="main-product-image">Main Product Photo</label>

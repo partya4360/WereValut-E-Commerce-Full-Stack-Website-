@@ -20,10 +20,14 @@ const AdminWebsiteDesign = () => {
   const [removedMostLoved, setRemovedMostLoved] = useState([]);
   const [savingMostLoved, setSavingMostLoved] = useState(false);
   const [mostLovedMessage, setMostLovedMessage] = useState('');
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [removedFeatured, setRemovedFeatured] = useState([]);
+  const [savingFeatured, setSavingFeatured] = useState(false);
+  const [featuredMessage, setFeaturedMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const [openSection, setOpenSection] = useState(null);
+  const [openSection, setOpenSection] = useState('hero');
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -32,8 +36,10 @@ const AdminWebsiteDesign = () => {
     }
 
     const fetchDesign = async () => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 5000);
       try {
-        const res = await fetch(`${API_BASE_URL}/api/website-design`);
+        const res = await fetch(`${API_BASE_URL}/api/website-design`, { signal: controller.signal });
         if (!res.ok) throw new Error('Could not load website design');
         const data = await res.json();
         const heroImages = data.heroImages || data.heroVideos || [];
@@ -62,13 +68,22 @@ const AdminWebsiteDesign = () => {
           image: null,
           preview: ''
         })));
+        setFeaturedProducts(Array.from({ length: 4 }, (_, index) => ({
+          name: data.featuredProducts?.[index]?.name || '',
+          imageUrl: data.featuredProducts?.[index]?.imageUrl || '',
+          imagePublicId: data.featuredProducts?.[index]?.imagePublicId || '',
+          image: null,
+          preview: ''
+        })));
       } catch (error) {
         setMessage(error.message);
       } finally {
+        window.clearTimeout(timeoutId);
         setLoading(false);
       }
     };
     fetchDesign();
+
   }, [user, navigate]);
 
   const selectImage = (index, file) => {
@@ -247,7 +262,64 @@ const AdminWebsiteDesign = () => {
     }
   };
 
-  if (loading) return <p style={{ padding: '40px', textAlign: 'center' }}>Loading website design...</p>;
+  const selectFeaturedImage = (index, file) => {
+    setFeaturedProducts((existing) => existing.map((product, productIndex) => (
+      productIndex === index ? { ...product, image: file, preview: '' } : product
+    )));
+    setRemovedFeatured((existing) => existing.filter((item) => item !== index));
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => setFeaturedProducts((existing) => existing.map((product, productIndex) => (
+      productIndex === index ? { ...product, preview: String(reader.result) } : product
+    )));
+    reader.readAsDataURL(file);
+  };
+
+  const removeFeaturedImage = (index) => {
+    setFeaturedProducts((existing) => existing.map((product, productIndex) => (
+      productIndex === index ? { ...product, image: null, imageUrl: '', imagePublicId: '', preview: '' } : product
+    )));
+    setRemovedFeatured((existing) => existing.includes(index) ? existing : [...existing, index]);
+  };
+
+  const saveFeaturedProducts = async (event) => {
+    event.preventDefault();
+    setSavingFeatured(true);
+    setFeaturedMessage('');
+
+    try {
+      const formData = new FormData();
+      featuredProducts.forEach((product, index) => {
+        if (product.image) formData.append(`featuredImage${index}`, product.image);
+        formData.append(`featuredName${index}`, product.name);
+      });
+      formData.append('removeFeaturedImages', removedFeatured.join(','));
+
+      const res = await fetch(`${API_BASE_URL}/api/website-design`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${user.token}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Could not save Featured Products');
+
+      setFeaturedProducts(Array.from({ length: 4 }, (_, index) => ({
+        name: data.featuredProducts?.[index]?.name || '',
+        imageUrl: data.featuredProducts?.[index]?.imageUrl || '',
+        imagePublicId: data.featuredProducts?.[index]?.imagePublicId || '',
+        image: null,
+        preview: ''
+      })));
+      setRemovedFeatured([]);
+      setFeaturedMessage('Featured Products saved successfully.');
+    } catch (error) {
+      setFeaturedMessage(error.message);
+    } finally {
+      setSavingFeatured(false);
+    }
+  };
+
 
   return (
     <div style={{ maxWidth: '1000px', margin: '40px auto', padding: '30px', background: '#18181b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
@@ -255,6 +327,7 @@ const AdminWebsiteDesign = () => {
         <h2 style={{ color: '#f97316', marginBottom: 0 }}>Website Design</h2>
       </div>
       <p style={{ color: '#a1a1aa', marginBottom: '25px' }}>Choose which parts of your storefront to customize.</p>
+      {loading && <p role="status" style={{ color: '#a1a1aa', marginBottom: '16px' }}>Loading website design...</p>}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
         <button
           className="btn"
@@ -277,6 +350,15 @@ const AdminWebsiteDesign = () => {
         <button
           className="btn"
           type="button"
+          aria-expanded={openSection === 'featured'}
+          aria-controls="featured-products"
+          onClick={() => setOpenSection((current) => current === 'featured' ? null : 'featured')}
+        >
+          Featured Products
+        </button>
+        <button
+          className="btn"
+          type="button"
           aria-expanded={openSection === 'add-products'}
           aria-controls="add-products"
           onClick={() => setOpenSection((current) => current === 'add-products' ? null : 'add-products')}
@@ -288,6 +370,49 @@ const AdminWebsiteDesign = () => {
       <section className="admin-design-section" id="add-products" hidden={openSection !== 'add-products'} aria-label="Add Products" style={{ marginBottom: '24px', padding: '22px', borderRadius: '12px', border: '1px solid rgba(249, 115, 22, 0.35)', background: 'rgba(9, 9, 11, 0.55)' }}>
         <AddProduct />
       </section>
+
+      <section className="admin-design-section" id="featured-products" hidden={openSection !== 'featured'} aria-labelledby="featured-products-title" style={{ marginBottom: '24px', padding: '22px', borderRadius: '12px', border: '1px solid rgba(249, 115, 22, 0.35)', background: 'rgba(9, 9, 11, 0.55)' }}>
+        <h3 id="featured-products-title" style={{ marginBottom: '8px', color: '#f97316' }}>Featured Products</h3>
+        <p style={{ color: '#a1a1aa', marginBottom: '20px' }}>Add up to 4 product photos and names for the homepage.</p>
+        <form onSubmit={saveFeaturedProducts} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
+          {featuredProducts.map((product, index) => (
+            <div key={`featured-${index}`} style={{ padding: '16px', borderRadius: '10px', border: '1px solid #3f3f46', background: '#09090b' }}>
+              <h4 style={{ fontSize: '1rem', marginBottom: '12px' }}>Featured Product {index + 1}</h4>
+              {(product.preview || product.imageUrl) && (
+                <img src={product.preview || product.imageUrl} alt={`Featured product ${index + 1}`} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: '8px', marginBottom: '12px' }} />
+              )}
+              <label htmlFor={`featured-image-${index}`} style={{ display: 'block', marginBottom: '6px', color: '#d4d4d8' }}>Product photo</label>
+              <input
+                id={`featured-image-${index}`}
+                type="file"
+                accept="image/*"
+                onChange={(event) => selectFeaturedImage(index, event.target.files?.[0] || null)}
+                style={{ width: '100%', marginBottom: '12px', color: '#d4d4d8' }}
+              />
+              {(product.preview || product.imageUrl) && (
+                <button type="button" className="btn" onClick={() => removeFeaturedImage(index)} style={{ width: '100%', marginBottom: '12px', background: '#991b1b' }}>
+                  Remove Photo
+                </button>
+              )}
+              <label htmlFor={`featured-name-${index}`} style={{ display: 'block', marginBottom: '6px', color: '#d4d4d8' }}>Product name</label>
+              <input
+                id={`featured-name-${index}`}
+                type="text"
+                value={product.name}
+                maxLength={100}
+                placeholder={`Featured product ${index + 1} name`}
+                onChange={(event) => setFeaturedProducts((existing) => existing.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))}
+                style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #3f3f46', background: '#18181b', color: '#fff' }}
+              />
+            </div>
+          ))}
+          <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
+            <button className="btn" type="submit" disabled={savingFeatured}>{savingFeatured ? 'Saving...' : 'Save Featured Products'}</button>
+            {featuredMessage && <span role="status" style={{ color: featuredMessage.includes('successfully') ? '#10b981' : '#f87171' }}>{featuredMessage}</span>}
+          </div>
+        </form>
+      </section>
+
 
       <section className="admin-design-section" id="hero-banner" hidden={openSection !== 'hero'} aria-labelledby="hero-banner-title" style={{ padding: '22px', borderRadius: '12px', border: '1px solid rgba(249, 115, 22, 0.35)', background: 'rgba(9, 9, 11, 0.55)' }}>
         <h3 id="hero-banner-title" style={{ marginBottom: '8px', color: '#f97316' }}>Hero Banners</h3>

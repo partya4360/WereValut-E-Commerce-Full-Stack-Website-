@@ -1,13 +1,11 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { useSelector } from 'react-redux';
 import shoppingBagLogo from './shopping-bag-logo.png';
 import '../styles/navbar.css';
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
-  const cartItems = useSelector((state) => state.cart.cartItems);
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(null);
@@ -116,12 +114,10 @@ const Navbar = () => {
               <li><Link to="/shop?category=saree">Sarees</Link></li>
               <li><Link to="/shop?category=kurti">Kurties</Link></li>
               <li><Link to="/shop?category=one%20piece">One Piece</Link></li>
-              <li><Link to="/shop?category=leggings">Leggings</Link></li>
             </ul>
           </li>
         </ul>
         <ul className="navbar-links navbar-actions">
-          <li><Link to="/cart">Cart ({cartItems.length})</Link></li>
           <li><Link to="/about">Contact</Link></li>
           {user ? (
             <>

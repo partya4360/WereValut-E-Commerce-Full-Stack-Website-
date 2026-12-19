@@ -23,13 +23,19 @@ const toMostLovedProduct = (product) => ({
   mrp: product?.mrp || 0
 });
 
+const toFeaturedProduct = (product) => ({
+  name: product?.name || '',
+  imageUrl: product?.imageUrl || '',
+  imagePublicId: product?.imagePublicId || ''
+});
+
 const parseRemoveIndexes = (value) => new Set(
   String(value || '')
     .split(',')
     .map((item) => item.trim())
     .filter((item) => item !== '')
     .map(Number)
-    .filter((index) => Number.isInteger(index) && index >= 0 && index < 3)
+    .filter((index) => Number.isInteger(index) && index >= 0 && index < 4)
 );
 
 const getWebsiteDesign = async (req, res) => {
@@ -47,7 +53,8 @@ const getWebsiteDesign = async (req, res) => {
         mobilePublicId: image.mobilePublicId || '',
         title: image.title || ''
       })) || [],
-      mostLovedProducts: design?.mostLovedProducts?.map(toMostLovedProduct) || []
+      mostLovedProducts: design?.mostLovedProducts?.map(toMostLovedProduct) || [],
+      featuredProducts: (design?.featuredProducts || []).map(toFeaturedProduct)
     };
     websiteDesignCache.value = value;
     websiteDesignCache.expiresAt = Date.now() + 60 * 1000;
@@ -72,10 +79,17 @@ const updateWebsiteDesign = async (req, res) => {
     while (mostLovedProducts.length < 3) {
       mostLovedProducts.push(toMostLovedProduct());
     }
+    const featuredProducts = (design.featuredProducts || [])
+      .slice(0, 4)
+      .map(toFeaturedProduct);
+    while (featuredProducts.length < 4) {
+      featuredProducts.push(toFeaturedProduct());
+    }
 
     const removeIndexes = parseRemoveIndexes(req.body.removeHeroImages);
     const removeMobileIndexes = parseRemoveIndexes(req.body.removeHeroMobileImages);
     const removeMostLovedIndexes = parseRemoveIndexes(req.body.removeMostLovedImages);
+    const removeFeaturedIndexes = parseRemoveIndexes(req.body.removeFeaturedImages);
 
     for (let index = 0; index < 3; index += 1) {
       const file = req.files?.[`heroImage${index}`]?.[0];
@@ -155,12 +169,44 @@ const updateWebsiteDesign = async (req, res) => {
       if (Object.prototype.hasOwnProperty.call(req.body, `mostLovedMrp${index}`)) {
         mostLovedProducts[index].mrp = Number(req.body[`mostLovedMrp${index}`]);
       }
+
+    }
+
+    for (let index = 0; index < 4; index += 1) {
+      const featuredImage = req.files?.[`featuredImage${index}`]?.[0];
+      if (featuredImage) {
+        const result = await cloudinary.uploader.upload(featuredImage.path, {
+          folder: 'werevalut/featured-products'
+        });
+        if (featuredProducts[index].imagePublicId) {
+          await cloudinary.uploader.destroy(featuredProducts[index].imagePublicId);
+        }
+        featuredProducts[index] = {
+          ...featuredProducts[index],
+          imageUrl: result.secure_url,
+          imagePublicId: result.public_id
+        };
+      } else if (removeFeaturedIndexes.has(index) && featuredProducts[index].imagePublicId) {
+        await cloudinary.uploader.destroy(featuredProducts[index].imagePublicId);
+        featuredProducts[index] = {
+          ...featuredProducts[index],
+          imageUrl: '',
+          imagePublicId: ''
+        };
+      }
+
+      if (Object.prototype.hasOwnProperty.call(req.body, `featuredName${index}`)) {
+        featuredProducts[index].name = String(req.body[`featuredName${index}`] || '').trim().slice(0, 100);
+      }
     }
 
     design.heroImages = images;
     design.mostLovedProducts = mostLovedProducts;
+    design.featuredProducts = featuredProducts;
     design.heroVideos = undefined;
     await design.save();
+    websiteDesignCache.value = null;
+    websiteDesignCache.expiresAt = 0;
 
     res.json({
       heroImages: images.map((image) => ({
@@ -170,7 +216,8 @@ const updateWebsiteDesign = async (req, res) => {
         mobilePublicId: image.mobilePublicId || '',
         title: image.title || ''
       })),
-      mostLovedProducts: mostLovedProducts.map(toMostLovedProduct)
+      mostLovedProducts: mostLovedProducts.map(toMostLovedProduct),
+      featuredProducts: featuredProducts.map(toFeaturedProduct)
     });
   } catch (error) {
     console.error('Website design update failed:', error);

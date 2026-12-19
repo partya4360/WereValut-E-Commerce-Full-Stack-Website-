@@ -19,7 +19,11 @@ const heroImageUploads = upload.fields([
   { name: 'heroMobileImage2', maxCount: 1 },
   { name: 'mostLovedImage0', maxCount: 1 },
   { name: 'mostLovedImage1', maxCount: 1 },
-  { name: 'mostLovedImage2', maxCount: 1 }
+  { name: 'mostLovedImage2', maxCount: 1 },
+  { name: 'featuredImage0', maxCount: 1 },
+  { name: 'featuredImage1', maxCount: 1 },
+  { name: 'featuredImage2', maxCount: 1 },
+  { name: 'featuredImage3', maxCount: 1 }
 ]);
 
 const router = express.Router();

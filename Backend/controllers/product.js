@@ -9,6 +9,11 @@ const featuredProductsCache = {
     expiresAt: 0
 };
 
+const invalidateFeaturedProductsCache = () => {
+    featuredProductsCache.value = null;
+    featuredProductsCache.expiresAt = 0;
+};
+
 const categoryNames = new Map([
     ['shirt', 'Shirts'],
     ['shirts', 'Shirts'],
@@ -253,6 +258,7 @@ const importProductsFromSpreadsheet = async (req, res) => {
         }
 
         const result = await Product.bulkWrite(operations);
+        invalidateFeaturedProductsCache();
         res.status(201).json({
             message: 'Products imported successfully.',
             importedCount: result.upsertedCount + result.matchedCount,
@@ -292,6 +298,9 @@ const getProducts = async (req, res) => {
         const filter = {};
         const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
         const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+        if (isFeaturedRequest) {
+            filter.isFeatured = true;
+        }
         if (name) {
             const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             filter.name = new RegExp(escapedName, 'i');
@@ -306,7 +315,7 @@ const getProducts = async (req, res) => {
             return res.json(featuredProductsCache.value);
         }
 
-        const productsQuery = Product.find(filter);
+        const productsQuery = Product.find(filter).sort({ createdAt: -1 });
         if (Number.isInteger(limit) && limit > 0) {
             productsQuery
                 .select('name price category imageUrl rating numReviews')
@@ -343,6 +352,13 @@ const getProductById = async (req, res) => {
 const createProduct = async (req, res) =>{
     try{
         const {name, description, price, category, stock} = req.body;
+        const isFeatured = req.body.isFeatured === 'true' || req.body.isFeatured === true;
+        if (isFeatured) {
+            const featuredCount = await Product.countDocuments({ isFeatured: true });
+            if (featuredCount >= 4) {
+                return res.status(400).json({ message: 'A maximum of 4 Featured Products can be selected.' });
+            }
+        }
         const mainImage = req.files?.image?.[0];
         if (!mainImage) {
             return res.status(400).json({ message: 'Main product image is required.' });
@@ -358,6 +374,7 @@ const createProduct = async (req, res) =>{
             price,
             category,
             stock,
+            isFeatured,
             imageUrl: mainImageResult.secure_url,
             galleryImages: galleryResults.map(result => ({
                 url: result.secure_url,
@@ -365,6 +382,7 @@ const createProduct = async (req, res) =>{
             }))
         });
         const savedProduct = await product.save();
+        invalidateFeaturedProductsCache();
         res.status(201).json(savedProduct);
     }catch (error) {
         console.log(error);
@@ -375,14 +393,24 @@ const createProduct = async (req, res) =>{
 const updateProduct = async (req, res) => {
     try {
         const { name, description, price, category, stock } = req.body;
+        const isFeatured = req.body.isFeatured === undefined
+            ? undefined
+            : req.body.isFeatured === 'true' || req.body.isFeatured === true;
         const product = await Product.findById(req.params.id);
 
         if (product) {
+            if (isFeatured === true && !product.isFeatured) {
+                const featuredCount = await Product.countDocuments({ isFeatured: true });
+                if (featuredCount >= 4) {
+                    return res.status(400).json({ message: 'A maximum of 4 Featured Products can be selected.' });
+                }
+            }
             product.name = name ?? product.name;
             product.description = description ?? product.description;
             product.price = price ?? product.price;
             product.category = category ?? product.category;
             product.stock = stock ?? product.stock;
+            if (isFeatured !== undefined) product.isFeatured = isFeatured;
 
             const mainImage = req.files?.image?.[0];
             if (mainImage) {
@@ -399,6 +427,7 @@ const updateProduct = async (req, res) => {
             })));
 
             const updatedProduct = await product.save();
+            invalidateFeaturedProductsCache();
             res.json(updatedProduct);
         } else {
             res.status(404).json({ message: 'Product Not Found' });
@@ -434,6 +463,7 @@ const deleteProduct = async (req, res) =>{
         const product = await Product.findById(req.params.id);
         if(product){
             await product.deleteOne();
+            invalidateFeaturedProductsCache();
             res.json({message: 'Product Deleted..'});
         }else {
         res.status(404).json({message: 'Product Not Found'});
@@ -443,4 +473,26 @@ const deleteProduct = async (req, res) =>{
     }
 };
 
-module.exports = {getProductById, getProducts, updateProduct, deleteProduct, deleteGalleryImage, createProduct, importProductsFromSpreadsheet};
+const setFeaturedProduct = async (req, res) => {
+   try {
+       const product = await Product.findById(req.params.id);
+       if (!product) {
+           return res.status(404).json({ message: 'Product Not Found' });
+       }
+       const nextIsFeatured = req.body.isFeatured === true;
+       if (nextIsFeatured && !product.isFeatured) {
+           const featuredCount = await Product.countDocuments({ isFeatured: true });
+           if (featuredCount >= 4) {
+               return res.status(400).json({ message: 'A maximum of 4 Featured Products can be selected.' });
+           }
+       }
+       product.isFeatured = nextIsFeatured;
+       await product.save();
+       invalidateFeaturedProductsCache();
+       res.json(product);
+   } catch (error) {
+       res.status(500).json({ message: 'Could not update featured status.', error: error.message });
+   }
+};
+
+module.exports = {getProductById, getProducts, updateProduct, deleteProduct, deleteGalleryImage, createProduct, importProductsFromSpreadsheet, setFeaturedProduct};

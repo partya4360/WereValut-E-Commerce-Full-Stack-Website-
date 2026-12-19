@@ -188,33 +188,31 @@ const Home = () => {
       }
     };
 
-    const fetchProducts = async () => {
-      try {
-        const data = await fetchJson(`${API_BASE_URL}/api/products?limit=4`);
-        const nextProducts = Array.isArray(data) ? data : [];
-        setProducts(nextProducts);
-        writeHomeCache('werevalut-featured-products-v2', nextProducts, 2 * 60 * 1000);
-      } catch (error) {
-        console.error('Could not load featured products:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-
     const fetchWebsiteDesign = async () => {
       try {
         const data = await fetchJson(`${API_BASE_URL}/api/website-design`);
         const nextHeroImages = (data.heroImages || data.heroVideos || []).slice(0, 3);
         const nextMostLovedProducts = (data.mostLovedProducts || []).slice(0, 3);
+        const nextFeaturedProducts = (data.featuredProducts || [])
+          .slice(0, 4)
+          .filter((product) => product.name && product.imageUrl)
+          .map((product, index) => ({
+            _id: `featured-${index}`,
+            name: product.name,
+            imageUrl: product.imageUrl
+          }));
         setHeroImages(nextHeroImages);
         setMostLovedProducts(nextMostLovedProducts);
+        setProducts(nextFeaturedProducts);
+        writeHomeCache('werevalut-featured-products-v2', nextFeaturedProducts, 2 * 60 * 1000);
         writeHomeCache('werevalut-home-design', {
           heroImages: nextHeroImages,
           mostLovedProducts: nextMostLovedProducts
         }, 5 * 60 * 1000);
       } catch (error) {
         console.error('Could not load hero images:', error);
+      } finally {
+        setLoading(false);
       }
     };
     fetchWebsiteDesign();
@@ -488,7 +486,7 @@ const Home = () => {
       ) : (
         <div className="product-grid">
           {products.slice(0, 4).map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <ProductCard key={product._id} product={product} compact />
           ))}
         </div>
       )}

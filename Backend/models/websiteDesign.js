@@ -17,6 +17,12 @@ const mostLovedProductSchema = new mongoose.Schema({
   mrp: { type: Number, default: 0, min: 0 }
 }, { _id: false });
 
+const featuredProductSchema = new mongoose.Schema({
+  name: { type: String, default: '', maxlength: 100 },
+  imageUrl: { type: String, default: '' },
+  imagePublicId: { type: String, default: '' }
+}, { _id: false });
+
 const websiteDesignSchema = new mongoose.Schema({
   heroImages: {
     type: [heroImageSchema],
@@ -32,6 +38,14 @@ const websiteDesignSchema = new mongoose.Schema({
     validate: {
       validator: (products) => products.length <= 3,
       message: 'A maximum of 3 most loved products is allowed.'
+    }
+  },
+  featuredProducts: {
+    type: [featuredProductSchema],
+    default: [],
+    validate: {
+      validator: (products) => products.length <= 4,
+      message: 'A maximum of 4 featured products is allowed.'
     }
   },
   heroVideos: { type: [heroImageSchema] }

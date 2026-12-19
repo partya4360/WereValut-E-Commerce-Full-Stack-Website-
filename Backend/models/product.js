@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema({
         publicId: { type: String, required: true }
     }],
     createdAt: { type: Date, default: Date.now},
+    isFeatured: { type: Boolean, default: false },
     rating: { type: Number, default:0},
     numReviews: { type: Number, default:0}
 });

@@ -10,7 +10,7 @@ const EditProduct = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   
-  const [formData, setFormData] = useState({ name: '', description: '', price: '', category: '', stock: '' });
+  const [formData, setFormData] = useState({ name: '', description: '', price: '', category: '', stock: '', isFeatured: false });
   const [image, setImage] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [galleryImages, setGalleryImages] = useState([]);
@@ -27,7 +27,7 @@ const EditProduct = () => {
         const res = await fetch(`${API_BASE_URL}/api/products/${id}`);
         if (!res.ok) throw new Error(`Could not load product (${res.status})`);
         const data = await res.json();
-        setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock });
+        setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock, isFeatured: Boolean(data.isFeatured) });
         setGalleryImages(data.galleryImages || []);
       } catch (error) {
         console.error('Could not load product for editing:', error);
@@ -48,6 +48,7 @@ const EditProduct = () => {
     data.append('price', formData.price);
     data.append('category', formData.category);
     data.append('stock', formData.stock);
+    data.append('isFeatured', String(formData.isFeatured));
     if (image) data.append('image', image);
     galleryFiles.forEach((galleryImage) => data.append('galleryImages', galleryImage));
 
@@ -98,6 +99,14 @@ const EditProduct = () => {
         <input type="number" placeholder="Price" required value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} style={inputStyle} />
         <input type="text" placeholder="Category" required value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} style={inputStyle} />
         <input type="number" placeholder="Stock" required value={formData.stock} onChange={(e) => setFormData({...formData, stock: e.target.value})} style={inputStyle} />
+        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#fafafa' }}>
+          <input
+            type="checkbox"
+            checked={formData.isFeatured}
+            onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+          />
+          Add this product to Featured Products
+        </label>
         <div className="admin-photo-section">
           <label htmlFor="replace-main-image">Replace Main Photo (Optional)</label>
           <input id="replace-main-image" type="file" accept="image/*" onChange={(e) => setImage(e.target.files[0])} className="admin-file-input" />
