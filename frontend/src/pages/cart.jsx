@@ -1,8 +1,8 @@
-import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { removeFromCart, addToCart } from '../redux/cartSlice';
 import '../styles/cart.css';
+import { optimizedImageUrl } from '../utils/optimizedImageUrl';
 
 const Cart = () => {
   const cartItems = useSelector((state) => state.cart.cartItems);
@@ -31,7 +31,7 @@ const Cart = () => {
           <div className="cart-items">
             {cartItems.map((item) => (
               <div key={item.productId} className="cart-item">
-                <img src={item.imageUrl} alt={item.name} className="cart-item-image" />
+                <img src={optimizedImageUrl(item.imageUrl, 240)} alt={item.name} className="cart-item-image" />
                 <div className="cart-item-details">
                   <h4>{item.name}</h4>
                   <p>₹{item.price}</p>

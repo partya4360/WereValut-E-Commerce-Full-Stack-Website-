@@ -575,6 +575,12 @@
 }
 
 /* Search Bar */
+.shop-container {
+  width: calc(100% - 48px);
+  max-width: 1320px;
+  margin: 32px auto;
+}
+
 .search-bar {
   width: 100%;
   max-width: 500px;
@@ -821,6 +827,31 @@
 
   .product-info {
     padding: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .shop-container {
+    width: calc(100% - 32px);
+    margin: 24px auto;
+  }
+
+  .shop-container > h2 {
+    margin-bottom: 16px;
+    font-size: 1.55rem;
+  }
+
+  .shop-container .search-bar {
+    margin-bottom: 20px;
+  }
+
+  .shop-container .product-info {
+    padding: 10px;
+  }
+
+  .shop-container .product-name {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
   }
 }
 

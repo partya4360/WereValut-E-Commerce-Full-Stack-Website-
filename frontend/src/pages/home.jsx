@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../components/Product';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import { API_BASE_URL } from '../config';
+import { optimizedImageUrl } from '../utils/optimizedImageUrl';
 
 const shoppingBenefits = [
   {
@@ -74,9 +75,9 @@ const customerReviews = [
 ];
 
 const shoppingOccasions = [
-  { title: 'Wedding Wear', image: '/wedding-wear.jpg', category: 'wedding' },
-  { title: 'Office Formals', image: '/office-formals.jpg', category: 'shirt' },
-  { title: 'Casual Everyday', image: '/casual-everyday.jpg', category: 't-shirt' }
+  { title: 'Wedding Wear', image: '/wedding-wear.webp', category: 'wedding' },
+  { title: 'Office Formals', image: '/office-formals.webp', category: 'shirt' },
+  { title: 'Casual Everyday', image: '/casual-everyday.webp', category: 't-shirt' }
 ];
 
 const heritageHighlights = [
@@ -84,19 +85,19 @@ const heritageHighlights = [
     title: 'Authentic Weaves',
     description: 'We partner directly with traditional weaver families across Paithani, Varanasi, and Kanchipuram to bring you genuine, certified handloom artistry.',
     badge: '100% Authentic Handloom',
-    image: '/authentic-weaves.png'
+    image: '/authentic-weaves.webp'
   },
   {
     title: 'Premium Quality',
     description: 'Every saree, kurta, and shirt goes through rigorous thread-count, colorfastness, and weave testing to ensure mulberry silk and breathable cotton that last generations.',
     badge: 'Tested & Certified Pure',
-    image: '/premium-quality.png'
+    image: '/premium-quality.webp'
   },
   {
     title: 'Sustainably Crafted',
     description: 'Empowering artisan communities with fair wages, sustainable practices, and ethical sourcing while keeping India\'s rich textile heritage vibrant and alive.',
     badge: 'Ethical Sourcing & Fair Trade',
-    image: '/sustainably-crafted.png'
+    image: '/sustainably-crafted.webp'
   }
 ];
 
@@ -336,10 +337,13 @@ const Home = () => {
                   className={`hero-slide-image${index === currentHeroIndex ? ' is-active' : ''}`}
                 >
                   {image.mobileUrl && (
-                    <source media="(max-width: 700px)" srcSet={image.mobileUrl} />
+                    <source
+                      media="(max-width: 700px)"
+                      srcSet={optimizedImageUrl(image.mobileUrl, 900)}
+                    />
                   )}
                   <img
-                    src={isPhoneSize ? image.mobileUrl : image.url}
+                    src={optimizedImageUrl(isPhoneSize ? image.mobileUrl : image.url, isPhoneSize ? 900 : 1920)}
                     alt={image.title || `Hero banner ${index + 1}`}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
@@ -396,7 +400,7 @@ const Home = () => {
                   <div className="most-loved-image-frame">
                     <img
                       className={`most-loved-image${index === 1 ? ' is-second' : ''}`}
-                      src={product.imageUrl}
+                      src={optimizedImageUrl(product.imageUrl, 640)}
                       alt={product.name || `Most loved product ${index + 1}`}
                       loading="lazy"
                       decoding="async"
@@ -438,21 +442,21 @@ const Home = () => {
               product.category?.toLowerCase().includes(category.value)
             ));
             const categoryImage = category.value === 'shirt'
-              ? '/shirts-category.png'
+              ? '/shirts-category.webp'
               : category.value === 'pants'
-                ? '/pants-category.png'
+                ? '/pants-category.webp'
                 : category.value === 'kurti'
-                  ? '/kurtis-category.png'
+                  ? '/kurtis-category.webp'
                   : category.value === 't-shirt'
-                    ? '/tshirts-category.png'
+                    ? '/tshirts-category.webp'
                     : category.value === 'saree'
-                      ? '/sarees-category.png'
+                      ? '/sarees-category.webp'
                       : category.value === 'ethnic wear'
-                        ? '/ethnic-wear-category.png'
+                        ? '/ethnic-wear-category.webp'
                         : category.value === 'one piece'
-                          ? '/one-piece-category.png'
+                          ? '/one-piece-category.webp'
                           : category.value === 'dupatta'
-                            ? '/dupatta-category.png'
+                            ? '/dupatta-category.webp'
               : matchingProduct?.imageUrl;
             return (
               <Link
@@ -464,7 +468,7 @@ const Home = () => {
                   {categoryImage ? (
                     <img
                       className="shop-category-image"
-                      src={categoryImage}
+                      src={optimizedImageUrl(categoryImage, 480)}
                       alt={category.label}
                       loading="lazy"
                     />

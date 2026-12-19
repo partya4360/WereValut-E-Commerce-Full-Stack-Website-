@@ -315,12 +315,12 @@ const getProducts = async (req, res) => {
             return res.json(featuredProductsCache.value);
         }
 
-        const productsQuery = Product.find(filter).sort({ createdAt: -1 });
+        const productsQuery = Product.find(filter)
+            .select('name price category imageUrl rating numReviews stock isFeatured createdAt')
+            .sort({ createdAt: -1 })
+            .lean();
         if (Number.isInteger(limit) && limit > 0) {
-            productsQuery
-                .select('name price category imageUrl rating numReviews')
-                .limit(Math.min(limit, 100))
-                .lean();
+            productsQuery.limit(Math.min(limit, 100));
         }
         const products = await productsQuery;
         if (isFeaturedRequest) {

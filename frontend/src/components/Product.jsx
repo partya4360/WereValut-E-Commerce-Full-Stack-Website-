@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import "../styles/product.css"
+import "../styles/product.css";
+import { optimizedImageUrl } from '../utils/optimizedImageUrl';
+
 const ProductCard = ({ product, compact = false })=>{
     const rawRating = Number(product.rating);
     const rating = Number.isFinite(rawRating) ? Math.min(5, Math.max(0, rawRating)) : 0;
@@ -7,7 +9,13 @@ const ProductCard = ({ product, compact = false })=>{
     const hasRating = rating > 0 || numReviews > 0;
     const content = (
         <>
-            <img src={product.imageUrl} alt={product.name} className="product-image" loading="lazy" decoding="async" />
+            <img
+                src={optimizedImageUrl(product.imageUrl, 640)}
+                alt={product.name}
+                className="product-image"
+                loading="lazy"
+                decoding="async"
+            />
             <div className="product-info">
                 <h3 className="product-name">{product.name}</h3>
                 {!compact && <div

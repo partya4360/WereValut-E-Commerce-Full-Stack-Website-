@@ -5,6 +5,7 @@ import { addToCart } from '../redux/cartSlice';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import '../styles/product.css';
 import { API_BASE_URL } from '../config';
+import { optimizedImageUrl } from '../utils/optimizedImageUrl';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -71,9 +72,10 @@ const ProductDetail = () => {
               </button>
             )}
             <img
-              src={photos[selectedPhotoIndex] || product.imageUrl}
+              src={optimizedImageUrl(photos[selectedPhotoIndex] || product.imageUrl, 1200)}
               alt={`${product.name} photo ${selectedPhotoIndex + 1}`}
               className="detail-image"
+              fetchPriority="high"
             />
             {photos.length > 1 && (
               <button type="button" className="detail-gallery-arrow detail-gallery-next" onClick={showNextPhoto} aria-label="Next product photo">
@@ -92,7 +94,7 @@ const ProductDetail = () => {
                   aria-label={`Show product photo ${index + 1}`}
                   aria-pressed={selectedPhotoIndex === index}
                 >
-                  <img src={photo} alt="" />
+                  <img src={optimizedImageUrl(photo, 180)} alt="" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
