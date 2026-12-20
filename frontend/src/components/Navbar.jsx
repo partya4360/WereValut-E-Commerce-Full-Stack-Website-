@@ -9,6 +9,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(null);
+  const [dismissedDropdown, setDismissedDropdown] = useState(null);
   const [theme, setTheme] = useState(() => (
     localStorage.getItem('theme') === 'light' ? 'light' : 'dark'
   ));
@@ -69,11 +70,18 @@ const Navbar = () => {
           if (event.target.closest('a')) {
             setMobileMenuOpen(false);
             setMobileCategoryOpen(null);
+            const dropdown = event.target.closest('.navbar-dropdown');
+            if (dropdown) setDismissedDropdown(dropdown.dataset.category);
           }
         }}
       >
         <ul className="navbar-links navbar-categories" aria-label="Shop categories">
-          <li className="navbar-dropdown">
+          <li
+            className={`navbar-dropdown${dismissedDropdown === 'men' ? ' is-dismissed' : ''}`}
+            data-category="men"
+            onMouseEnter={() => setDismissedDropdown(null)}
+            onFocusCapture={() => setDismissedDropdown(null)}
+          >
             <Link className="navbar-category-link" to="/shop?category=men">Mens</Link>
             <button
               type="button"
@@ -95,7 +103,12 @@ const Navbar = () => {
               <li><Link to="/shop?category=ethnic%20wear">Ethnic Wear</Link></li>
             </ul>
           </li>
-          <li className="navbar-dropdown">
+          <li
+            className={`navbar-dropdown${dismissedDropdown === 'women' ? ' is-dismissed' : ''}`}
+            data-category="women"
+            onMouseEnter={() => setDismissedDropdown(null)}
+            onFocusCapture={() => setDismissedDropdown(null)}
+          >
             <Link className="navbar-category-link" to="/shop?category=women">Womens</Link>
             <button
               type="button"

@@ -15,6 +15,7 @@ const Shop = () => {
     men: 'Mens',
     women: 'Womens',
     wedding: 'Wedding Wear',
+    traditional: 'Traditional Wear',
     'ethnic wear': 'Ethnic Wear',
     shirt: 'Shirt',
     pants: 'Pants',
@@ -53,10 +54,26 @@ const Shop = () => {
           ? productCategory.includes('women')
           : category === 'wedding'
             ? productCategory.includes('ethnic wear') || productCategory.includes('saree')
+            : category === 'traditional'
+              ? productCategory.includes('saree')
+                || productCategory.includes('kurti')
+                || productCategory.includes('ethnic wear')
             : productCategory.includes(category)
     );
     return matchesSearch && matchesCategory;
   });
+  const traditionalProductGroups = category === 'traditional'
+    ? [
+      { value: 'saree', label: 'Sarees' },
+      { value: 'kurti', label: 'Kurties' },
+      { value: 'ethnic wear', label: 'Ethnic Wear' }
+    ].map((group) => ({
+      ...group,
+      products: filteredProducts
+        .filter((product) => product.category?.toLowerCase().includes(group.value))
+        .slice(0, 4)
+    })).filter((group) => group.products.length > 0)
+    : [];
 
   return (
     <div className="shop-container">
@@ -70,6 +87,19 @@ const Shop = () => {
       />
       {loading ? (
         <ProductGridSkeleton count={8} />
+      ) : category === 'traditional' ? (
+        <div className="traditional-product-groups">
+          {traditionalProductGroups.map((group) => (
+            <section key={group.value} className="traditional-product-group">
+              <h3>{group.label}</h3>
+              <div className="product-grid">
+                {group.products.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       ) : (
         <div className="product-grid">
           {filteredProducts.map((product) => (

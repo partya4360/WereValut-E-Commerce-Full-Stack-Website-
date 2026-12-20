@@ -160,6 +160,8 @@ const Home = () => {
   const activeHeroTitle = visibleHeroImages[currentHeroIndex]?.title || '';
   const isFestiveHero = /festive|wedding|heritage/i.test(activeHeroTitle)
     || (!/daily|casual|everyday/i.test(activeHeroTitle) && currentHeroIndex === 0);
+  const isDesktopTraditionalHero = !isPhoneSize && currentHeroIndex === 0;
+  const isDesktopSareesHero = !isPhoneSize && currentHeroIndex === 1;
 
   useEffect(() => {
     const writeHomeCache = (key, value, ttlMs) => {
@@ -358,10 +360,24 @@ const Home = () => {
               )}
             </div>
             <Link
-              className={`hero-cta ${isFestiveHero ? 'hero-cta--festive' : 'hero-cta--daily'}`}
-              aria-label={isFestiveHero ? 'Shop Now - Up to 40% Off' : 'Shop Now'}
-              to="/shop"
-            />
+              className={`hero-cta ${isDesktopSareesHero ? 'hero-cta--sarees' : isFestiveHero ? 'hero-cta--festive' : 'hero-cta--daily'}`}
+              aria-label={isDesktopTraditionalHero
+                ? 'Shop Now - Traditional Wear'
+                : isDesktopSareesHero
+                  ? 'Shop Now - Sarees'
+                  : isFestiveHero
+                    ? 'Shop Now - Up to 40% Off'
+                    : 'Shop Now'}
+              to={isDesktopTraditionalHero
+                ? '/shop?category=traditional'
+                : isDesktopSareesHero
+                ? '/shop?category=saree'
+                : !isPhoneSize && currentHeroIndex === 2
+                  ? '/shop?category=kurti'
+                  : '/shop'}
+            >
+              {isDesktopSareesHero ? 'Shop Now' : null}
+            </Link>
             {visibleHeroImages.length > 1 && (
               <div className="hero-slide-controls" aria-label="Choose banner image">
                 {visibleHeroImages.map((image, index) => (

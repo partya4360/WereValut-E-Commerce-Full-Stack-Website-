@@ -117,6 +117,30 @@
   transform: translateX(-50%);
 }
 
+.hero-cta--sarees {
+  bottom: 11.4%;
+  left: 50%;
+  display: grid;
+  width: auto;
+  height: auto;
+  min-width: 150px;
+  min-height: 48px;
+  place-items: center;
+  padding: 10px 24px;
+  transform: translateX(-50%);
+  border: 1px solid #ea580c;
+  background: #f97316;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-cta--sarees:hover {
+  background: #ea580c;
+}
+
 .hero-cta:focus-visible {
   outline: 3px solid rgba(255, 255, 255, 0.9);
   outline-offset: 3px;

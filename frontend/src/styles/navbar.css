@@ -144,6 +144,10 @@
   display: flex;
 }
 
+.navbar-dropdown.is-dismissed .navbar-dropdown-menu {
+  display: none !important;
+}
+
 .navbar-dropdown-menu a {
   display: block;
   padding: 9px 12px;
@@ -360,7 +364,7 @@ html[data-theme="light"] .navbar-links a {
 }
 
 html[data-theme="light"] .navbar-links a:hover {
-  color: #c2410c;
+  color: #087f86;
 }
 
 html[data-theme="light"] .navbar-dropdown-menu {
@@ -396,8 +400,8 @@ html[data-theme="light"] .navbar-menu-toggle {
   }
 
   html[data-theme="light"] .navbar-mobile-account {
-    color: #c2410c;
-    border-color: #fed7aa;
+    color: #087f86;
+    border-color: #5feded;
   }
 }
 

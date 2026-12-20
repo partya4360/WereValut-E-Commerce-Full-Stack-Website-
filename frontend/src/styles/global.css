@@ -14,6 +14,8 @@
 
 :root {
   color-scheme: dark;
+  --light-accent: #5feded;
+  --light-accent-dark: #087f86;
 }
 
 body {
@@ -108,7 +110,7 @@ html[data-theme="light"] {
 }
 
 html[data-theme="light"] body {
-  background-color: #f8fafc;
+  background-color: #5feded;
   color: #1e293b;
 }
 
@@ -119,8 +121,8 @@ html[data-theme="light"] h2 {
 }
 
 html[data-theme="light"] .app-content .shop-category-section > h2 {
-  color: #f97316 !important;
-  -webkit-text-fill-color: #f97316;
+  color: var(--light-accent-dark) !important;
+  -webkit-text-fill-color: var(--light-accent-dark);
 }
 
 html[data-theme="light"] .app-content h1,
@@ -587,4 +589,63 @@ html[data-theme="light"] .site-footer .site-footer-column h3 {
 
 html[data-theme="light"] .site-footer .site-footer-bottom {
   border-top-color: #e2e8f0;
+}
+
+/* Light-mode brand accent */
+html[data-theme="light"] .app-content .btn,
+html[data-theme="light"] .app-content button[type="submit"],
+html[data-theme="light"] .newsletter-form button {
+  background: #5feded !important;
+  border-color: #087f86 !important;
+  color: #083344 !important;
+  box-shadow: 0 4px 14px rgba(8, 127, 134, 0.24);
+}
+
+html[data-theme="light"] .app-content .btn:hover,
+html[data-theme="light"] .app-content button[type="submit"]:hover,
+html[data-theme="light"] .newsletter-form button:hover {
+  background: #45dddd !important;
+  border-color: #087f86 !important;
+  color: #083344 !important;
+}
+
+html[data-theme="light"] .app-content .price,
+html[data-theme="light"] .app-content .detail-price,
+html[data-theme="light"] .app-content .shop-category-section > h2,
+html[data-theme="light"] .app-content .customer-reviews-section > h2 span,
+html[data-theme="light"] .app-content .shop-occasion-section > h2 span,
+html[data-theme="light"] .app-content .newsletter-badge,
+html[data-theme="light"] .app-content .customer-review-avatar,
+html[data-theme="light"] footer h3,
+html[data-theme="light"] .site-footer .site-footer-logo span,
+html[data-theme="light"] .site-footer .site-footer-column h3 {
+  color: #087f86 !important;
+  -webkit-text-fill-color: #087f86;
+}
+
+html[data-theme="light"] .app-content .hero-banner {
+  background: radial-gradient(circle at top right, rgba(95, 237, 237, 0.42), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #e9ffff 100%);
+}
+
+html[data-theme="light"] .app-content .product-card,
+html[data-theme="light"] .app-content .product-info,
+html[data-theme="light"] .app-content .auth-form,
+html[data-theme="light"] .app-content .cart-item,
+html[data-theme="light"] .app-content .cart-summary,
+html[data-theme="light"] .app-content .checkout-content {
+  border-color: #087f86;
+}
+
+html[data-theme="light"] .navbar-brand a,
+html[data-theme="light"] .navbar-brand a span,
+html[data-theme="light"] .navbar-cart-count,
+html[data-theme="light"] .navbar-account-count {
+  color: #087f86 !important;
+}
+
+html[data-theme="light"] .navbar-cart-count,
+html[data-theme="light"] .navbar-account-count {
+  background: #5feded !important;
+  color: #083344 !important;
 }
