@@ -27,7 +27,11 @@ const categoryNames = new Map([
     ['kurti', 'Kurtis'],
     ['kurtis', 'Kurtis'],
     ['dupatta', 'Dupatta'],
-    ['dupattas', 'Dupatta']
+    ['dupattas', 'Dupatta'],
+    ['jewellery', 'Jewellery'],
+    ['jewelery', 'Jewellery'],
+    ['blouse', 'Blouses'],
+    ['blouses', 'Blouses']
 ]);
 
 const normalizeHeader = (value) => String(value ?? '')
@@ -68,12 +72,62 @@ const importProductsFromSpreadsheet = async (req, res) => {
         const headerIndexes = new Map(
             headers.map((header, index) => [normalizeHeader(header), index])
         );
+        const galleryImageAliases = new Set([
+            'images',
+            'photos',
+            'subimages',
+            'subimage',
+            'subimageurls',
+            'subimagesurls',
+            'subimageurl',
+            'subphoto',
+            'subphotourl',
+            'subphoto1',
+            'subphoto1url',
+            'subphoto2',
+            'subphoto2url',
+            'subphoto3',
+            'subphoto3url',
+            'additionalphoto',
+            'additionalphotourl',
+            'additionalphotos',
+            'galleryimage',
+            'galleryimages',
+            'galleryimageurls'
+        ]);
+        const galleryImageIndexes = headers
+            .map((header, index) => ({ header: normalizeHeader(header), index }))
+            .filter(({ header }) => galleryImageAliases.has(header))
+            .map(({ index }) => index);
         const columns = {
             name: ['name', 'productname', 'sareename'],
             description: ['description', 'productdescription', '2linedescription'],
             price: ['price', 'marketpriceinr'],
             stock: ['stock', 'stockquantity', 'quantity'],
             imageUrl: ['mainimage', 'mainimageurl', 'mainphotourl', 'imageurl', 'image'],
+            galleryImages: [
+                'images',
+                'photos',
+                'subimages',
+                'subimage',
+                'subimageurls',
+                'subimagesurls',
+                'subimageurl',
+                'subphoto',
+                'subphotourl',
+                'subphoto1',
+                'subphoto1url',
+                'subphoto2',
+                'subphoto2url',
+                'subphoto3',
+                'subphoto3url',
+                'additionalphoto',
+                'additionalphotourl',
+                'additionalphotos',
+                'galleryimage',
+                'galleryimages',
+                'galleryimageurls'
+            ],
             rating: ['rating', 'customerrating', 'customerratingoutof5']
         };
         if (!selectedCategory) {
@@ -88,6 +142,7 @@ const importProductsFromSpreadsheet = async (req, res) => {
             category: 'Category',
             stock: 'Stock',
             imageUrl: 'Main Image',
+            galleryImages: 'Sub Photos',
             rating: 'Rating'
         };
 
@@ -95,7 +150,7 @@ const importProductsFromSpreadsheet = async (req, res) => {
             const header = aliases.find((alias) => headerIndexes.has(alias));
             if (header) {
                 columnIndexes[field] = headerIndexes.get(header);
-            } else if (field !== 'stock' && field !== 'rating') {
+            } else if (field !== 'stock' && field !== 'rating' && field !== 'galleryImages') {
                 missingColumns.push(columnLabels[field]);
             }
         });
@@ -136,6 +191,33 @@ const importProductsFromSpreadsheet = async (req, res) => {
             const rawImageUrl = String(getValue('imageUrl')).trim();
             const rowErrors = [];
             let imageUrl = '';
+            const galleryImages = [];
+
+            galleryImageIndexes.forEach((galleryIndex) => {
+                const rawGalleryValue = String(row[galleryIndex] ?? '').trim();
+                if (!rawGalleryValue) return;
+
+                const galleryValues = rawGalleryValue.match(/https:\/\/[^\s,\n|;]+/gi) || [];
+                const valuesToValidate = galleryValues.length > 0
+                    ? galleryValues
+                    : rawGalleryValue.split(/[\n|;,]+/).map((value) => value.trim()).filter(Boolean);
+
+                valuesToValidate.forEach((value) => {
+                    try {
+                        const parsedGalleryUrl = new URL(value);
+                        if (parsedGalleryUrl.protocol !== 'https:' || !parsedGalleryUrl.hostname || parsedGalleryUrl.username || parsedGalleryUrl.password) {
+                            rowErrors.push('Sub Photo URLs must be valid HTTPS URLs');
+                        } else {
+                            galleryImages.push({
+                                url: parsedGalleryUrl.href,
+                                publicId: `imported-sub-photo-${galleryImages.length + 1}`
+                            });
+                        }
+                    } catch {
+                        rowErrors.push('Sub Photo URLs must be valid HTTPS URLs');
+                    }
+                });
+            });
 
             if (!name) rowErrors.push('Name is required');
             if (!description) rowErrors.push('Description is required');
@@ -169,7 +251,8 @@ const importProductsFromSpreadsheet = async (req, res) => {
                     category,
                     ...(stock === undefined ? {} : { stock }),
                     ...(rating === undefined ? {} : { rating }),
-                    imageUrl
+                    imageUrl,
+                    galleryImages
                 });
             }
         });
@@ -227,7 +310,8 @@ const importProductsFromSpreadsheet = async (req, res) => {
                 description: product.description,
                 price: product.price,
                 category: product.category,
-                imageUrl: product.imageUrl
+                imageUrl: product.imageUrl,
+                galleryImages: product.galleryImages
             };
             const fieldsOnInsert = {};
             if (product.stock === undefined) {
@@ -316,7 +400,7 @@ const getProducts = async (req, res) => {
         }
 
         const productsQuery = Product.find(filter)
-            .select('name price category imageUrl rating numReviews stock isFeatured createdAt')
+            .select('name price category imageUrl galleryImages rating numReviews stock isFeatured createdAt')
             .sort({ createdAt: -1 })
             .lean();
         if (Number.isInteger(limit) && limit > 0) {

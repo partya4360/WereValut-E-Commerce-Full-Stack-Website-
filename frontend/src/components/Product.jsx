@@ -1,16 +1,32 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import "../styles/product.css";
 import { optimizedImageUrl } from '../utils/optimizedImageUrl';
 
 const ProductCard = ({ product, compact = false })=>{
+    const [isHovered, setIsHovered] = useState(false);
     const rawRating = Number(product.rating);
     const rating = Number.isFinite(rawRating) ? Math.min(5, Math.max(0, rawRating)) : 0;
     const numReviews = Number(product.numReviews) || 0;
     const hasRating = rating > 0 || numReviews > 0;
+    const hoverImageUrl = typeof product.galleryImages?.[0] === 'string'
+        ? product.galleryImages[0]
+        : product.galleryImages?.[0]?.url;
+    const displayImageUrl = isHovered && hoverImageUrl ? hoverImageUrl : product.imageUrl;
+
+    useEffect(() => {
+        if (!hoverImageUrl) return undefined;
+        const preloadImage = new Image();
+        preloadImage.src = optimizedImageUrl(hoverImageUrl, 640);
+        return () => {
+            preloadImage.onload = null;
+            preloadImage.onerror = null;
+        };
+    }, [hoverImageUrl]);
     const content = (
         <>
             <img
-                src={optimizedImageUrl(product.imageUrl, 640)}
+                src={optimizedImageUrl(displayImageUrl, 640)}
                 alt={product.name}
                 className="product-image"
                 loading="lazy"
@@ -43,7 +59,15 @@ const ProductCard = ({ product, compact = false })=>{
     );
 
     if (compact) {
-        return <article className="product-card product-card-featured">{content}</article>;
+        return (
+            <article
+                className="product-card product-card-featured"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+            >
+                {content}
+            </article>
+        );
     }
 
     return(
@@ -51,6 +75,8 @@ const ProductCard = ({ product, compact = false })=>{
             className={`product-card${compact ? ' product-card-featured' : ''}`}
             to={`/products/${product._id}`}
             aria-label={`View ${product.name} product details`}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
         >
             {content}
         </Link>

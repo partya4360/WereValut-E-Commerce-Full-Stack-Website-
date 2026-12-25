@@ -12,7 +12,9 @@ const productCategories = [
   'Sarees',
   'One Piece',
   'Kurtis',
-  'Dupatta'
+  'Dupatta',
+  'Jewellery',
+  'Blouses'
 ];
 
 const AddProduct = () => {
@@ -165,6 +167,8 @@ const AddProduct = () => {
               <p>
                 Upload an .xlsx or .csv file with up to 100 products.
                 Required columns: Name, Description, Price, Main Photo URL.
+                Optional Sub Images columns: Sub Images, Images, Sub Photo URL, Sub Photo 1, Sub Photo 2, or Sub Photo 3.
+                You can also add multiple sub-photo links separated by commas or new lines.
                 Stock is optional and defaults to 0. Image URLs must be publicly accessible HTTPS links.
                 Re-imports update matching products by name and category, or by a unique Main Photo URL if the name changes.
               </p>

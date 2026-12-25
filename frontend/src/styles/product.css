@@ -538,6 +538,7 @@
   object-fit: cover;
   padding: 0;
   background: #f4f4f5;
+  transition: opacity 0.2s ease;
 }
 
 

@@ -25,6 +25,8 @@ const Shop = () => {
     'one piece': 'One Piece',
     leggings: 'Leggings',
     dupatta: 'Dupatta',
+    jewellery: 'Jewellery',
+    blouses: 'Blouses',
     top: 'Top',
   };
 

@@ -128,6 +128,8 @@ const Navbar = () => {
               <li><Link to="/shop?category=kurti">Kurties</Link></li>
               <li><Link to="/shop?category=one%20piece">One Piece</Link></li>
               <li><Link to="/shop?category=dupatta">Dupatta</Link></li>
+              <li><Link to="/shop?category=jewellery">Jewellery</Link></li>
+              <li><Link to="/shop?category=blouses">Blouses</Link></li>
             </ul>
           </li>
         </ul>
